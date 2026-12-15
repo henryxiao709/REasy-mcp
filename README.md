@@ -21,7 +21,7 @@ The file-level tools parse files straight from disk. Five REasy tools that alway
 - Windows. REasy's native modules are Windows builds.
 - CPython 3.15 or newer. REasy's source uses `lazy import` statements, which older versions cannot parse.
 - A checkout of the REasy source tree.
-- An installed REasy, for `REasy.exe`. It is read once to extract native modules.
+- An installed REasy 0.8.0
 - The Python packages in `requirements.txt`. REasy's own `requirements.txt` lists more; only these were needed for the tools and tests here.
 
 ## Setup (U can ask ai to help u to install 2)
