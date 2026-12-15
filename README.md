@@ -89,7 +89,7 @@ python -X utf8 server/tests/e2e_mcp_client.py
 
 reasy-mcp is released under the MIT License (see `LICENSE`); `THIRD-PARTY-NOTICES.md` carries the full notice, including REasy's MIT license text.
 
-It is based on [REasy](https://github.com/seifhassine/REasy) by Battlezone, which is MIT licensed. The tool descriptions and parameter schemas in `docs/ai_tools_catalog.json` come from REasy's assistant tool definitions. "REasy" is used here only to say, factually, that this project is based on it.
+It is based on [REasy](https://github.com/seifhassine/REasy) by seifhassine, which is MIT licensed. The tool descriptions and parameter schemas in `docs/ai_tools_catalog.json` come from REasy's assistant tool definitions. "REasy" is used here only to say, factually, that this project is based on it.
 
 This project is not affiliated with Capcom. It ships no game files.
 
