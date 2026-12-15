@@ -83,7 +83,6 @@ python -X utf8 server/tests/e2e_mcp_client.py
 - `server/tests/` — 上面三套检查
 - `setup/extract_native.py` — 原生模块提取
 - `docs/` — 针对 REasy 0.8.0 写的 REasy 助手工具层分析与工具可用性实测
-- `tools/privacy_scan.py` — 发现仓库里有本机信息或个人信息时以非零退出
 
 ## 致谢与许可
 
