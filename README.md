@@ -1,8 +1,8 @@
 # reasy-mcp
 
-An MCP server that runs [REasy](https://github.com/seifhassine/REasy) without its window and exposes it to MCP clients such as [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). An AI assistant can then read, search and edit RE Engine files (`.scn`, `.pfb`, `.msg`, `.motlist`, `.mdf2`, `.spck`, `.pak`, …) by itself, instead of asking you to click through REasy.
+[中文说明](README.zh-CN.md)
 
-中文简介：reasy-mcp 让 REasy 离屏运行，通过 MCP 暴露 66 个工具（10 个文件级、55 个 REasy 内置、1 个状态）。AI 可以自己读、搜、改 RE Engine 文件；默认不写盘。
+An MCP server that runs [REasy](https://github.com/seifhassine/REasy) without its window and exposes it to MCP clients such as [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). An AI assistant can then read, search and edit RE Engine files (`.scn`, `.pfb`, `.msg`, `.motlist`, `.mdf2`, `.spck`, `.pak`, …) by itself, instead of asking you to click through REasy.
 
 reasy-mcp is an independent project based on REasy. It contains no REasy code or binaries: it imports REasy's source tree at run time and hosts REasy's own assistant tools. It is not affiliated with or endorsed by REasy or Capcom.
 

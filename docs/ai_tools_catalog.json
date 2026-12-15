@@ -39,7 +39,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_open_tab_records 读 app.project_workspace/tabs 与 app.get_active_tab；另读 app.current_project/current_game（ui/ai/tools.py:2343,2419-2457）"
+      "basis": "_open_tab_records reads app.project_workspace/tabs and app.get_active_tab; also reads app.current_project/current_game (ui/ai/tools.py:2343,2419-2457)"
     }
   },
   {
@@ -108,7 +108,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "仅读 self._file_update_reports（ui/ai/tools.py:2229），无 self.app"
+      "basis": "only reads self._file_update_reports (ui/ai/tools.py:2229); no self.app"
     }
   },
   {
@@ -161,7 +161,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "仅改 self._enabled_capabilities（ui/ai/tools.py:2024-2060），无 self.app"
+      "basis": "only changes self._enabled_capabilities (ui/ai/tools.py:2024-2060); no self.app"
     }
   },
   {
@@ -208,7 +208,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_resolve_open_tab（tools.py:2464）要求已开 tab；_focus_open_tab（2539）用 app.project_workspace.focus_open_tab/notebook/tabs"
+      "basis": "_resolve_open_tab (tools.py:2464) requires an open tab; _focus_open_tab (2539) uses app.project_workspace.focus_open_tab/notebook/tabs"
     }
   },
   {
@@ -258,7 +258,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_project_root 需 app.current_project（tools.py:2575,2733）；root.rglob 只读（2761-2801）"
+      "basis": "_active_project_root requires app.current_project (tools.py:2575,2733); root.rglob is read-only (2761-2801)"
     }
   },
   {
@@ -308,7 +308,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "conditional",
       "mutates_disk": "no",
-      "basis": "_active_project_root；app._open_path→add_tab（ui/main_window.py:395,1278）：同文件已开且 modified / JSON 路径未设 / RSZ 枚举提示时会弹 QMessageBox"
+      "basis": "_active_project_root; app._open_path→add_tab (ui/main_window.py:395,1278); opens QMessageBox when the same file is already open and modified / the JSON path is unset / an RSZ enumeration prompt appears"
     }
   },
   {
@@ -355,7 +355,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_configured_pak_paths→_loaded_project_pak_state 读 app.current_project 与 app.proj_dock._pak_selected_paks/_pak_all_paths（tools.py:2829,2920,2934）；需工程+已加载 PAK 索引"
+      "basis": "_configured_pak_paths→_loaded_project_pak_state reads app.current_project and app.proj_dock._pak_selected_paks/_pak_all_paths (tools.py:2829,2920,2934); requires a project with loaded PAK index"
     }
   },
   {
@@ -405,7 +405,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "conditional",
       "mutates_disk": "no",
-      "basis": "app.proj_dock._open_pak_path_in_editor（tools.py:2978）→_open_pak_tab（ui/project_manager/manager.py:1414）；_warn_if_project_copy_exists 成功路径上弹 QMessageBox.information（manager.py:302,314）"
+      "basis": "app.proj_dock._open_pak_path_in_editor (tools.py:2978)→_open_pak_tab (ui/project_manager/manager.py:1414); _warn_if_project_copy_exists opens QMessageBox.information on the success path (manager.py:302,314)"
     }
   },
   {
@@ -452,7 +452,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "app.proj_dock._extract_from_paks_to_project 写工程文件（tools.py:3013；manager.py:1456）且成功必弹 QMessageBox.information（manager.py:1482）；覆盖询问（manager.py:285）；persistent"
+      "basis": "app.proj_dock._extract_from_paks_to_project writes project files (tools.py:3013; manager.py:1456) and always opens QMessageBox.information on success (manager.py:1482); overwrite prompt (manager.py:285); persistent"
     }
   },
   {
@@ -502,7 +502,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "conditional",
       "mutates_disk": "no",
-      "basis": "app._open_path→add_tab 新开 tab（tools.py:3025；ui/main_window.py:395,1278）；_open_tab_records/_focus_open_tab；RSZ 提示或加载异常时会弹 QMessageBox"
+      "basis": "app._open_path→add_tab opens a new tab (tools.py:3025; ui/main_window.py:395,1278); _open_tab_records/_focus_open_tab; opens QMessageBox on an RSZ prompt or a load error"
     }
   },
   {
@@ -587,7 +587,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "app.project_library.entries()/root 与 app.current_project（tools.py:2616-2641）；只读"
+      "basis": "app.project_library.entries()/root and app.current_project (tools.py:2616-2641); read-only"
     }
   },
   {
@@ -639,7 +639,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "yes",
-      "basis": "app.project_workspace.open→activate 会 app.save_settings 写 settings.json（tools.py:2709；project_workspace.py:91,132；settings.py:215-217）；失败时 _warn QMessageBox（project_workspace.py:89）"
+      "basis": "app.project_workspace.open→activate calls app.save_settings, which writes settings.json (tools.py:2709; project_workspace.py:91,132; settings.py:215-217); on failure, _warn QMessageBox (project_workspace.py:89)"
     }
   },
   {
@@ -678,7 +678,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "conditional",
       "mutates_disk": "conditional",
-      "basis": "_active_project_root；app.project_workspace.close() 默认 confirm=True（tools.py:2721；project_workspace.py:245）→modified tab 弹 QMessageBox.question（main_window.py:672,680），选 Yes 则 on_save 写盘（691）"
+      "basis": "_active_project_root; app.project_workspace.close() defaults to confirm=True (tools.py:2721; project_workspace.py:245) → opens QMessageBox.question for a modified tab (main_window.py:672,680); choosing Yes runs on_save, which writes to disk (691)"
     }
   },
   {
@@ -715,7 +715,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "yes",
       "mutates_disk": "conditional",
-      "basis": "app.new_project()（tools.py:3089）→QInputDialog/QFileDialog/QMessageBox（ui/main_window.py:595-612）；完成后 os.makedirs（615）；应用级模态"
+      "basis": "app.new_project() (tools.py:3089) → QInputDialog/QFileDialog/QMessageBox (ui/main_window.py:595-612); os.makedirs after completion (615); application-level modal"
     }
   },
   {
@@ -753,7 +753,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "yes",
       "mutates_disk": "conditional",
-      "basis": "_active_project_root；app.proj_dock._proj_settings()→ProjectSettingsDialog.exec()（tools.py:3093；manager.py:1910-1914）；对话框确认后可写工程配置"
+      "basis": "_active_project_root; app.proj_dock._proj_settings()→ProjectSettingsDialog.exec() (tools.py:3093; manager.py:1910-1914); after the dialog is confirmed, it can write the project configuration"
     }
   },
   {
@@ -803,7 +803,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "_active_project_root；app.proj_dock._export_zip/_export_mod（tools.py:3098）→ QMessageBox 与 _show_export_done_dialog.exec()（manager.py:1941,1974,1983,1988）并写 Mods/*.zip|.pak（manager.py:1960-1966,1991-2003）；persistent"
+      "basis": "_active_project_root; app.proj_dock._export_zip/_export_mod (tools.py:3098) → QMessageBox and _show_export_done_dialog.exec() (manager.py:1941,1974,1983,1988) and writes Mods/*.zip|.pak (manager.py:1960-1966,1991-2003); persistent"
     }
   },
   {
@@ -841,7 +841,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "app.get_active_tab→tab.direct_save（tools.py:3108；ui/file_tab.py:555）；PAK-backed 走 prepare_pak_tab_direct_save 的 QMessageBox/info（manager.py:250-283）；无 filename 走 QFileDialog（file_tab.py:573,579）；persistent 默认授权确认"
+      "basis": "app.get_active_tab→tab.direct_save (tools.py:3108; ui/file_tab.py:555); PAK-backed goes through prepare_pak_tab_direct_save's QMessageBox/info (manager.py:250-283); without a filename it goes through QFileDialog (file_tab.py:573,579); persistent, with default authorization confirmation"
     }
   },
   {
@@ -881,7 +881,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "app.save_all_modified_files（tools.py:3118；main_window.py:1456）→save_modified_tabs 逐个 direct_save（ui/project_manager/project_sessions.py:224）；0 个 modified 时无需 tab；persistent"
+      "basis": "app.save_all_modified_files (tools.py:3118; main_window.py:1456) → save_modified_tabs calls direct_save for each (ui/project_manager/project_sessions.py:224); with 0 modified it needs no tab; persistent"
     }
   },
   {
@@ -950,7 +950,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_resolve_mdf_targets 从 _open_tab_records 与 app.get_active_tab 取已开 MDF tab（tools.py:3356,3421）；只读内存数据"
+      "basis": "_resolve_mdf_targets takes an open MDF tab from _open_tab_records and app.get_active_tab (tools.py:3356,3421); read-only in-memory data"
     }
   },
   {
@@ -1010,7 +1010,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_resolve_open_tab（tools.py:2464）或 _resolve_mdf_targets（3356,3773）；需两个已开 MDF tab；只读"
+      "basis": "_resolve_open_tab (tools.py:2464) or _resolve_mdf_targets (3356,3773); requires two open MDF tab documents; read-only"
     }
   },
   {
@@ -1116,7 +1116,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "yes",
       "mutates_disk": "no",
-      "basis": "_resolve_or_open_mdf_tab 自动 app._open_path（tools.py:3504,5618）；_confirm_file_copy_for_request（5604）→_action_policy.request→默认 show_file_copy_confirmation→QMessageBox.exec（action_policy.py:72,94）；仅改内存，saved:false（5710）"
+      "basis": "_resolve_or_open_mdf_tab automatically calls app._open_path (tools.py:3504,5618); _confirm_file_copy_for_request (5604) → _action_policy.request → by default show_file_copy_confirmation → QMessageBox.exec (action_policy.py:72,94); in-memory only, saved:false (5710)"
     }
   },
   {
@@ -1204,7 +1204,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_require_update_project_paks（tools.py:2853,4505）需工程+PAK；_resolve_or_open_mdf_tab 自动开文件；app._close_tab_object 关闭；结果 saved:False（4824）；非 persistent，不写盘"
+      "basis": "_require_update_project_paks (tools.py:2853,4505) requires a project with PAK files; _resolve_or_open_mdf_tab opens the file automatically; app._close_tab_object closes it; result saved:False (4824); not persistent, does not write to disk"
     }
   },
   {
@@ -1272,7 +1272,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "persistent；_require_update_project_paks（5795 起）；copy_file（5947）、target_tab.direct_save（5760）、shutil.rmtree(staging)（5821）、_publish_mod_output（4915）；app._close_tab_object"
+      "basis": "persistent; _require_update_project_paks (from 5795); copy_file (5947), target_tab.direct_save (5760), shutil.rmtree(staging) (5821), _publish_mod_output (4915); app._close_tab_object"
     }
   },
   {
@@ -1364,7 +1364,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "逐个 self.execute(tool_name,...) 驱动已开 tab 的编辑工具（tools.py:6098）；_activate_open_tab（_prepare_tool_call_arguments,1976）；只改内存"
+      "basis": "drives the edit tools of each open tab one by one through self.execute(tool_name,...) (tools.py:6098); _activate_open_tab (_prepare_tool_call_arguments,1976); in-memory only"
     }
   },
   {
@@ -1418,7 +1418,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154,6148）；只改选中/滚动，不写盘"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154,6148); only changes the selection / scroll position, does not write to disk"
     }
   },
   {
@@ -1474,7 +1474,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 version_edit / meshlet_check 写控件（tools.py:6161） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widgets of the version_edit / meshlet_check write controls (tools.py:6161); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -1521,7 +1521,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 add_btn.click + matname_edit（tools.py:6198） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widgets of add_btn.click + matname_edit (tools.py:6198); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -1569,7 +1569,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 del_btn.click（tools.py:6222） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widget of del_btn.click (tools.py:6222); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -1657,7 +1657,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 matname_edit/mmtr_edit/shader_combo 等控件（tools.py:6235） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widgets of matname_edit/mmtr_edit/shader_combo and other controls (tools.py:6235); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -1721,7 +1721,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 flag_editors（tools.py:6326） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widgets of flag_editors (tools.py:6326); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -1790,7 +1790,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 textures_table / tex_add_btn（tools.py:6359） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widgets of textures_table / tex_add_btn (tools.py:6359); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -1844,7 +1844,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 textures_table（tools.py:6391） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widget of textures_table (tools.py:6391); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -1924,7 +1924,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 parameters 表控件（tools.py:6405） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widget of the parameters table control (tools.py:6405); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -1978,7 +1978,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 parameters 表控件（tools.py:6464） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widget of the parameters table control (tools.py:6464); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -2042,7 +2042,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 gpu buffer 表控件（tools.py:6476） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widget of the gpu buffer table control (tools.py:6476); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -2096,7 +2096,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 gpu buffer 表控件（tools.py:6499） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widget of the gpu buffer table control (tools.py:6499); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -2166,7 +2166,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 shader lod 表控件（tools.py:6513） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widget of the shader lod table control (tools.py:6513); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -2220,7 +2220,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 shader lod 表控件（tools.py:6557） 的内存控件；未调用 direct_save，unsaved_result=True"
+      "basis": "_active_mdf→app.get_active_tab (tools.py:3154); changes the in-memory widget of the shader lod table control (tools.py:6557); direct_save is not called, unsaved_result=True"
     }
   },
   {
@@ -2279,7 +2279,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_folder_service_for_user_root 要求 root 逐字出现在 self._file_request_prompt（ui/ai/file_tools.py:199；由 begin_request(prompt)→_begin_file_request 设置，tools.py:827；file_tools.py:184）；只读列目录（234）"
+      "basis": "_folder_service_for_user_root requires root to appear verbatim in self._file_request_prompt (ui/ai/file_tools.py:199; set by begin_request(prompt)→_begin_file_request, tools.py:827; file_tools.py:184); read-only directory listing (234)"
     }
   },
   {
@@ -2368,7 +2368,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "同上 root 校验（file_tools.py:272）；_open_disk_files 读 _open_tab_records；读 app.settings.ai_file_action_mode（file_tools.py:362）；计划存 self._file_operation_plans（294-298）"
+      "basis": "same as above for the root check (file_tools.py:272); _open_disk_files reads _open_tab_records; reads app.settings.ai_file_action_mode (file_tools.py:362); the plan is stored in self._file_operation_plans (294-298)"
     }
   },
   {
@@ -2413,7 +2413,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "conditional",
       "mutates_disk": "yes",
-      "basis": "persistent；authorize_tool_json→_authorize_file_operation_plan 按 app.settings.ai_file_action_mode / ai_file_autopilot_trash 决定确认（file_tools.py:371）；service.apply_steps 写盘（336-345）；app.proj_dock._refresh_proj（347-357）；plan 必须属于当前 request（311-318）"
+      "basis": "persistent; authorize_tool_json→_authorize_file_operation_plan decides confirmation according to app.settings.ai_file_action_mode / ai_file_autopilot_trash (file_tools.py:371); service.apply_steps writes to disk (336-345); app.proj_dock._refresh_proj (347-357); the plan must belong to the current request (311-318)"
     }
   },
   {
@@ -2509,7 +2509,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_resolve_msg_targets 从已开 tab（_open_tab_records / app.get_active_tab）取 MSG（ui/ai/msg_tools.py:641,1067）"
+      "basis": "_resolve_msg_targets takes MSG from an open tab (_open_tab_records / app.get_active_tab) (ui/ai/msg_tools.py:641,1067)"
     }
   },
   {
@@ -2591,7 +2591,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_comparison_inputs→_resolve_msg_tab（msg_tools.py:636,1219,1293）；需两个已开 MSG；只读"
+      "basis": "_comparison_inputs→_resolve_msg_tab (msg_tools.py:636,1219,1293); requires two open MSG; read-only"
     }
   },
   {
@@ -2653,7 +2653,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_msg→app.get_active_tab（msg_tools.py:633,1635）；只改选中"
+      "basis": "_active_msg→app.get_active_tab (msg_tools.py:633,1635); only changes the selection"
     }
   },
   {
@@ -2876,7 +2876,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_msg；load_json_dict + _set_modified(True)（msg_tools.py:2277-2284,2286）；仅内存，unsaved_result=True"
+      "basis": "_active_msg; load_json_dict + _set_modified(True) (msg_tools.py:2277-2284,2286); in-memory only, unsaved_result=True"
     }
   },
   {
@@ -2999,7 +2999,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "yes",
       "mutates_disk": "no",
-      "basis": "_resolve_msg_tab（msg_tools.py:636,2359）；_confirm_file_copy_for_request（2467）→QMessageBox 默认；只改目标 viewer 内存（2474-2476）"
+      "basis": "_resolve_msg_tab (msg_tools.py:636,2359); _confirm_file_copy_for_request (2467) → QMessageBox by default; only changes the target viewer's in-memory data (2474-2476)"
     }
   },
   {
@@ -3092,7 +3092,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "persistent；_require_update_project_paks（msg_tools.py:2544）；_migrate_reported_file_jobs_steps（tools.py:2065）→migrate_file_jobs_steps 写输出（ui/ai/file_migration.py:448,505）"
+      "basis": "persistent; _require_update_project_paks (msg_tools.py:2544); _migrate_reported_file_jobs_steps (tools.py:2065) → migrate_file_jobs_steps writes output (ui/ai/file_migration.py:448,505)"
     }
   },
   {
@@ -3194,7 +3194,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_msg；读盘 JSON（_load_msg_json，msg_tools.py:2629-2700）后写内存（2286）；不写盘"
+      "basis": "_active_msg; reads JSON from disk (_load_msg_json, msg_tools.py:2629-2700), then writes to memory (2286); does not write to disk"
     }
   },
   {
@@ -3238,7 +3238,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "persistent；_active_msg；viewer.handler.export_json 写目标文件（msg_tools.py:2721-2765，2749）"
+      "basis": "persistent; _active_msg; viewer.handler.export_json writes the target file (msg_tools.py:2721-2765,2749)"
     }
   },
   {
@@ -3326,7 +3326,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_resolve_rsz_targets（ui/ai/rsz_tools.py:1815）→_resolve_open_tab / app.get_active_tab（1852）；只读"
+      "basis": "_resolve_rsz_targets (ui/ai/rsz_tools.py:1815) → _resolve_open_tab / app.get_active_tab (1852); read-only"
     }
   },
   {
@@ -3381,7 +3381,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_resolve_single_rsz→_active_rsz→app.get_active_tab（rsz_tools.py:1806,1962）；只读"
+      "basis": "_resolve_single_rsz→_active_rsz→app.get_active_tab (rsz_tools.py:1806,1962); read-only"
     }
   },
   {
@@ -3461,7 +3461,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_resolve_rsz_targets（rsz_tools.py:1815,2019）；只读"
+      "basis": "_resolve_rsz_targets (rsz_tools.py:1815,2019); read-only"
     }
   },
   {
@@ -3533,7 +3533,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_resolve_single_rsz→_active_rsz（rsz_tools.py:1806,2176）；只读"
+      "basis": "_resolve_single_rsz→_active_rsz (rsz_tools.py:1806,2176); read-only"
     }
   },
   {
@@ -3633,7 +3633,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_active_rsz→app.get_active_tab（rsz_tools.py:1806,2717）；_apply_safe_edit / document.mark_modified（2717-3036）仅内存；unsaved_result=True"
+      "basis": "_active_rsz→app.get_active_tab (rsz_tools.py:1806,2717); _apply_safe_edit / document.mark_modified (2717-3036) in-memory only; unsaved_result=True"
     }
   },
   {
@@ -3738,7 +3738,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "persistent；_require_update_project_paks（rsz_tools.py:1381）；_migrate_reported_file_jobs_steps 写盘（tools.py:2065；file_migration.py:448）"
+      "basis": "persistent; _require_update_project_paks (rsz_tools.py:1381); _migrate_reported_file_jobs_steps writes to disk (tools.py:2065; file_migration.py:448)"
     }
   },
   {
@@ -3800,7 +3800,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "_require_update_project_paks（rsz_tools.py:1464）；analyze_rsz_mod_folder_steps 仅用自动清理的 tempfile.TemporaryDirectory（ui/ai/rsz_update_analysis.py:332）；结果存 _rsz_update_analyses（rsz_tools.py:1495）"
+      "basis": "_require_update_project_paks (rsz_tools.py:1464); analyze_rsz_mod_folder_steps only uses an automatically cleaned-up tempfile.TemporaryDirectory (ui/ai/rsz_update_analysis.py:332); the result is stored in _rsz_update_analyses (rsz_tools.py:1495)"
     }
   },
   {
@@ -3863,7 +3863,7 @@
       "needs_project": "no",
       "opens_modal_dialog": "no",
       "mutates_disk": "no",
-      "basis": "仅读 self._rsz_update_analyses（rsz_tools.py:1500），无 self.app"
+      "basis": "only reads self._rsz_update_analyses (rsz_tools.py:1500); no self.app"
     }
   },
   {
@@ -3958,7 +3958,7 @@
       "needs_project": "yes",
       "opens_modal_dialog": "yes",
       "mutates_disk": "yes",
-      "basis": "persistent；_require_update_project_paks（rsz_tools.py:1630）；_analysis_by_id；update_mod_folder_from_paks_steps 写输出（1677 起；pak_folder_migration.py:495,505）"
+      "basis": "persistent; _require_update_project_paks (rsz_tools.py:1630); _analysis_by_id; update_mod_folder_from_paks_steps writes output (from 1677; pak_folder_migration.py:495,505)"
     }
   }
 ]

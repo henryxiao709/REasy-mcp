@@ -1,67 +1,67 @@
-# REasy file_handlers 无头（offscreen）解析能力实测矩阵
+# REasy file_handlers headless (offscreen) parsing capability test matrix
 
-实测环境：CPython 3.15.3，PySide6 6.12.1，numpy 2.5.5，zstandard 0.26.0。全部结论来自对真实 RE4 样本文件的只读运行；未运行 REasy.exe / 游戏，未改动 REasy 源码与游戏文件。
+Test environment: CPython 3.15.3, PySide6 6.12.1, numpy 2.5.5, zstandard 0.26.0. All conclusions come from read-only runs on real RE4 sample files; REasy.exe and the game were not launched, and neither the REasy source tree nor the game files were modified.
 
-## 环境与复跑
+## Environment and reproduction
 
-- 解释器：CPython 3.15.3，以 -X utf8 运行。
-- 启动方式：sys.path.insert(0, <REasy source root>)，QT_QPA_PLATFORM=offscreen，探针创建 QApplication([])（0.28 s）。
-- 无需 QApplication 的额外核验（独立进程、只设 QT_QPA_PLATFORM）：motion(read_file)、scn(RszFile.read)、msg(MsgHandler.read)、spck(parse_soundbank)、jcns(JcnsHandler.read)、skeleton(SkeletonHandler.read)、mesh(MeshHandler.from_bytes) 均成功。解析器源码（motion/rsz/msg/sound/pak/mdf/tex/motbank/jcns/skeleton/rcol/uvs/clip）本身不导入 PySide6。
-- 类型注册表：<REasy source root>/resources/data/dumps/rszre4.json（42,304,152 B），RegistryManager.instance().get_registry(path) 加载约 0.63 s。RszFile.read() 默认不校验类型（validate_type_registry=False）。
-- 原生模块：源码根只有 fast_pakresolve.cp315-win_amd64.pyd（55,296 B）与 fastmesh.cp315-win_amd64.pyd（74,752 B）；fastwem 缺失（decode_wem 直接 ModuleNotFoundError）；fastjcns 仅被 jcns/evaluate.py 引用，读/写不需要。未安装编译器。
-- 复跑：实测探针 probe/headless/probe_capabilities.py 与原始结果 docs/headless_results.json 不在本仓库内（样本路径指向本地 <game root>）；一条命令运行，退出码 0，stdout 为 UTF-8。
+- Interpreter: CPython 3.15.3, run with -X utf8.
+- Startup: sys.path.insert(0, <REasy source root>), QT_QPA_PLATFORM=offscreen; the probe creates QApplication([]) (0.28 s).
+- Additional verification without QApplication (separate process, only QT_QPA_PLATFORM set): motion(read_file), scn(RszFile.read), msg(MsgHandler.read), spck(parse_soundbank), jcns(JcnsHandler.read), skeleton(SkeletonHandler.read), mesh(MeshHandler.from_bytes) all succeeded. The parser sources themselves (motion/rsz/msg/sound/pak/mdf/tex/motbank/jcns/skeleton/rcol/uvs/clip) do not import PySide6.
+- Type registry: <REasy source root>/resources/data/dumps/rszre4.json (42,304,152 B); RegistryManager.instance().get_registry(path) loads it in about 0.63 s. RszFile.read() does not validate types by default (validate_type_registry=False).
+- Native modules: the source root contains only fast_pakresolve.cp315-win_amd64.pyd (55,296 B) and fastmesh.cp315-win_amd64.pyd (74,752 B); fastwem is missing (decode_wem raises ModuleNotFoundError directly); fastjcns is referenced only by jcns/evaluate.py and is not needed for reading/writing. No compiler was installed.
+- Reproduction: the test probe probe/headless/probe_capabilities.py and raw results docs/headless_results.json are not part of this repository (sample paths pointed at the local <game root>); one command runs it with exit code 0 and UTF-8 stdout.
 
-## 能力矩阵
+## Capability matrix
 
-| 格式 | 入口 API（file:line） | 离屏导入 | 原生依赖 | 真实文件实测 | 编码往返 | 已知失败 |
+| Format | Entry API (file:line) | Offscreen import | Native dependency | Real-file testing | Encode round trip | Known failures |
 |---|---|---|---|---|---|---|
-| .motlist.663 | read_file() file_handlers/motion/decode.py:79（→ MotionList）；write_file() motion/encode.py:49 | 可（offscreen+QApplication；无 QApplication 也通过） | 无 | <sample.motlist>：version 663；entries / motions 计数可读；前几个 motion 的 end_frame、fps、joint_count 可读。另一份 motlist 样本只有 1 个 motion，同样可读 | write_file：重读 motions 计数一致（非字节一致）；第二个样本字节一致 | GAC 样本见下表（14/18 失败） |
-| .mot.613 | read_mot() motion/decode.py:57；read_file() :79 | 可 | 无 | <sample.mot>：Motion v613；end_frame、loop_frame、fps、joints、channels、properties、sequences、gpu 标志均可读 | write_file 后重读计数一致（非字节一致） | — |
-| .scn.20 | RszFile.read() rsz/rsz_file.py:645；RszFile.build() :1764 | 可（无 QApplication 也通过）；需先设 type_registry、game_version='RE4'、filepath | 无 | <sample.scn>：magic SCN\0；gameobjects、folder_infos、resource_infos、prefab_infos、object_table、instance_infos 计数可读；parsed_instances 0（字段按需解析） | build() 后字节一致；重读 gameobjects 计数一致 | — |
-| .pfb.17 | 同上 RszFile.read() :645 / build() :1764 | 可 | 无 | <sample.pfb>：magic PFB\0；gameobjects、resource_infos、userdata_infos、rsz_userdata_infos、object_table、instance_infos 计数可读 | build() 后重读 gameobjects 计数一致（非字节一致） | — |
-| .msg.22 | MsgHandler.read() msg/msg_handler.py:77；rebuild() :89 | 可（无 QApplication 也通过） | 无 | <sample.msg>：version 22，encrypted=true；entries、languages、userParams 计数可读 | rebuild() 后重读 entries 计数一致（非字节一致，加密池重写） | — |
-| .spck.1.x64.en | parse_soundbank() sound/bnk_parser.py:637；parse_pck_layout() sound/pck_codec.py:84 | 可（无 QApplication 也通过） | 纯 Python | <sample.spck>：container_type pck，bank_version 1；tracks、pck_entries、embedded_banks、warnings 计数可读；表 banks / sounds / externals 的条目数可读；sound 条目含 id、offset、length，RIFF 头 | 未测（未做写回） | 内含 wem 解码失败（见下） |
-| .wem（spck 内） | decode_wem() sound/wem_decoder.py:17 | import 可（lazy import fastwem 到调用才失败） | 需 fastwem（缺失），本机无 MSVC，无法现编 | spck 内的 RIFF wem 调用即失败 | — | ModuleNotFoundError: No module named 'fastwem' |
-| .wav | read_wav() sound/pcm.py:15；write_wav() :21 | 可 | 无 | <sample.wav>：rate、channels、frames 可读 | write_wav 临时文件后 PCM 样本逐字节一致 | — |
-| .pak | read_pak_header() pak/pakfile.py:90；PakFile.read_contents() :171（仅索引） | 可 | 索引读取不需要原生；pak/reader.py 的路径解析走 fast_pakresolve（预编译存在，未在本探针调用） | <sample.pak>：v4.0，feature_flags 0；file_count 与索引行数一致（entry size 48），chunk_table 0；stored / decompressed 字节总量可读；条目只有 64-bit 哈希；索引读取 1.04 s，未整读 pak | 未测（无写回） | 条目只有 64-bit 哈希，无名称表；按名过滤/解包未实测 |
-| .mdf2.32 | MdfFile.read() mdf/mdf_file.py:539；MdfFile.write() :677 | 可 | 无 | <sample.mdf2>：version 32，layout standard；materials 计数与首个材质名可读 | write() 后重读 materials 计数一致（非字节一致，体积增大） | — |
-| .tex.143221013 | TexFile.read() tex/tex_file.py:181；TexHandler.read() tex/tex_handler.py:45；tex_to_dds() :208；rebuild() :62 | 可 | 无 | <sample.tex>：宽高、format、images、mips、stored_mips、layout 均可读；tex_to_dds 输出带 DDS 头 | TexHandler.rebuild() 后字节一致；重读尺寸与 mips 计数一致 | — |
-| .mesh.221108797 | MeshHandler.from_bytes() mesh/mesh_handler.py:63；MeshFile.read() mesh/mesh_file.py:4836；rebuild() :107 | 可（无 QApplication 也通过） | import 时 ensure_fastmesh() → 预编译 fastmesh.pyd 加载成功 | <sample.mesh>：FULL 模式可读；meshes、joints、sections、material_names 计数可读 | rebuild() 后重读 meshes 计数一致（非字节一致） | 4 个 mesh 中 3 个 FULL 报 ValueError: Canonical MESH contract: MeshData AABB chunk must be zero；另有样本 LIGHT 可读但 rebuild() 报 CanonicalMeshWriteError: canonical serialization requires FULL mesh data |
-| .motbank.3 | MotbankFile.read() motbank/motbank_file.py:62；write() :97 | 可 | 无 | <sample.motbank>：version 3；items 计数与路径可读，含 uvar 路径引用 | write() 后字节一致；重读项数、路径一致 | — |
-| .jcns.22 | JcnsHandler.read() jcns/jcns_handler.py:18；JcnsDocument.read() jcns/document.py:37；read_jcns() jcns/decode.py:11；document.write() :40 | 可（无 QApplication 也通过） | 读/写不需要 fastjcns（仅 jcns/evaluate.py 引用） | <sample.jcns>：version 22；expression_type、root 类型、records 计数可读 | write() 后字节一致，重读 OK | — |
-| .skeleton.5 | SkeletonHandler.read() skeleton/skeleton_handler.py:20；SkeletonDocument.read() skeleton/document.py:41；read_skeleton() skeleton/skeleton_file.py:70 | 可（无 QApplication 也通过） | 无 | <sample.skeleton>：version 5；joints 计数、err_flags、clashes 可读 | write() 后字节一致，重读 joints 计数一致 | — |
-| .rcol.25 | RcolFile.read() rcol/rcol_file.py:43；write() :780（需 type_registry） | 可 | 无 | <sample.rcol>：groups、request_sets 计数可读，内含 RSZ 解析成功 | write() 后重读 groups / request_sets 计数一致（非字节一致） | 4 个样本中 2 个失败，见失败清单（UnicodeDecodeError） |
-| .clip.54 | read_timeline() clip/decode.py:40；write_timeline() clip/encode.py:16 | 可 import | 无 | <sample.clip>：解析失败（kind=None 与 ResourceKind.CLIP 均失败；仅此 1 个 clip 样本） | 未测（decode 失败，无法往返） | ClipFormatError: The c16 table overruns the file |
-| .uvs | UvsFile.read() uvs/uvs_file.py:63；write() :171；UvsHandler.read() uvs/uvs_handler.py:27 | import 可 | 无 | 未测：在 <game root> 及其 natives/、REtool/、REasy/ 下未找到任何 .uvs.* 样本 | 未测 | 无样本 |
-| .uvar | UvarHandler.read() uvar/uvar_handler.py:236；rebuild() :245 | import 可 | 无 | 未测：未找到 .uvar.* 样本 | 未测 | 无样本 |
-| .motpack | read_motpack() motion/decode.py:69；read_file() :79 | import 可 | 无 | 未测：未找到 .motpack.* 样本 | 未测 | 无样本 |
-| .bnk（独立文件） | parse_soundbank() sound/bnk_parser.py:637 | import 可 | 纯 Python | 未测：无独立 .bnk/.sbnk 样本；同一入口已用 spck 样本跑通 | 未测 | 无样本 |
+| .motlist.663 | read_file() file_handlers/motion/decode.py:79 (→ MotionList); write_file() motion/encode.py:49 | Yes (offscreen+QApplication; also passes without QApplication) | None | <sample.motlist>: version 663; entries / motions counts readable; end_frame, fps and joint_count of the leading motions readable. A second motlist sample has only 1 motion and is likewise readable | write_file: re-read motion counts match (not byte-identical); the second sample is byte-identical | GAC samples in the table below (14/18 failed) |
+| .mot.613 | read_mot() motion/decode.py:57; read_file() :79 | Yes | None | <sample.mot>: Motion v613; end_frame, loop_frame, fps, joints, channels, properties, sequences and the gpu flag are all readable | After write_file, re-read counts match (not byte-identical) | — |
+| .scn.20 | RszFile.read() rsz/rsz_file.py:645; RszFile.build() :1764 | Yes (also passes without QApplication); requires type_registry, game_version='RE4' and filepath to be set first | None | <sample.scn>: magic SCN\0; gameobjects, folder_infos, resource_infos, prefab_infos, object_table and instance_infos counts readable; parsed_instances 0 (fields parsed on demand) | After build(), byte-identical; re-read gameobjects count matches | — |
+| .pfb.17 | Same as above: RszFile.read() :645 / build() :1764 | Yes | None | <sample.pfb>: magic PFB\0; gameobjects, resource_infos, userdata_infos, rsz_userdata_infos, object_table and instance_infos counts readable | After build(), re-read gameobjects count matches (not byte-identical) | — |
+| .msg.22 | MsgHandler.read() msg/msg_handler.py:77; rebuild() :89 | Yes (also passes without QApplication) | None | <sample.msg>: version 22, encrypted=true; entries, languages and userParams counts readable | After rebuild(), re-read entries count matches (not byte-identical; encrypted pool rewritten) | — |
+| .spck.1.x64.en | parse_soundbank() sound/bnk_parser.py:637; parse_pck_layout() sound/pck_codec.py:84 | Yes (also passes without QApplication) | Pure Python | <sample.spck>: container_type pck, bank_version 1; tracks, pck_entries, embedded_banks and warnings counts readable; entry counts of the banks / sounds / externals tables readable; the sound entry has id, offset and length, with a RIFF header | Not tested (no write-back performed) | Embedded wem decoding failed (see below) |
+| .wem (inside spck) | decode_wem() sound/wem_decoder.py:17 | Import works (lazy import fastwem fails only when called) | Requires fastwem (missing); this machine has no MSVC, so it cannot be built here | Calling it on the RIFF wem inside the spck fails immediately | — | ModuleNotFoundError: No module named 'fastwem' |
+| .wav | read_wav() sound/pcm.py:15; write_wav() :21 | Yes | None | <sample.wav>: rate, channels and frames readable | After writing a temporary file with write_wav, PCM samples are byte-identical | — |
+| .pak | read_pak_header() pak/pakfile.py:90; PakFile.read_contents() :171 (index only) | Yes | Index reading needs no native code; path resolution in pak/reader.py uses fast_pakresolve (prebuilt and present, not called by this probe) | <sample.pak>: v4.0, feature_flags 0; file_count matches index row count (entry size 48), chunk_table 0; stored / decompressed byte totals readable; entries carry only 64-bit hashes; index read in 1.04 s without reading the whole pak | Not tested (no write-back) | Entries carry only 64-bit hashes, with no name table; name filtering / unpacking not tested |
+| .mdf2.32 | MdfFile.read() mdf/mdf_file.py:539; MdfFile.write() :677 | Yes | None | <sample.mdf2>: version 32, layout standard; materials count and first material name readable | After write(), re-read materials count matches (not byte-identical; size grows) | — |
+| .tex.143221013 | TexFile.read() tex/tex_file.py:181; TexHandler.read() tex/tex_handler.py:45; tex_to_dds() :208; rebuild() :62 | Yes | None | <sample.tex>: width/height, format, images, mips, stored_mips and layout all readable; tex_to_dds output carries a DDS header | After TexHandler.rebuild(), byte-identical; re-read dimensions and mips count match | — |
+| .mesh.221108797 | MeshHandler.from_bytes() mesh/mesh_handler.py:63; MeshFile.read() mesh/mesh_file.py:4836; rebuild() :107 | Yes (also passes without QApplication) | ensure_fastmesh() at import → prebuilt fastmesh.pyd loads successfully | <sample.mesh>: readable in FULL mode; meshes, joints, sections and material_names counts readable | After rebuild(), re-read meshes count matches (not byte-identical) | 3 of 4 meshes raise ValueError: Canonical MESH contract: MeshData AABB chunk must be zero in FULL; another sample is readable in LIGHT but rebuild() raises CanonicalMeshWriteError: canonical serialization requires FULL mesh data |
+| .motbank.3 | MotbankFile.read() motbank/motbank_file.py:62; write() :97 | Yes | None | <sample.motbank>: version 3; items count and paths readable, including the uvar path reference | After write(), byte-identical; re-read item count and paths match | — |
+| .jcns.22 | JcnsHandler.read() jcns/jcns_handler.py:18; JcnsDocument.read() jcns/document.py:37; read_jcns() jcns/decode.py:11; document.write() :40 | Yes (also passes without QApplication) | Reading/writing needs no fastjcns (referenced only by jcns/evaluate.py) | <sample.jcns>: version 22; expression_type, root type and records count readable | After write(), byte-identical; re-read OK | — |
+| .skeleton.5 | SkeletonHandler.read() skeleton/skeleton_handler.py:20; SkeletonDocument.read() skeleton/document.py:41; read_skeleton() skeleton/skeleton_file.py:70 | Yes (also passes without QApplication) | None | <sample.skeleton>: version 5; joints count, err_flags and clashes readable | After write(), byte-identical; re-read joints count matches | — |
+| .rcol.25 | RcolFile.read() rcol/rcol_file.py:43; write() :780 (needs type_registry) | Yes | None | <sample.rcol>: groups and request_sets counts readable; embedded RSZ parsed successfully | After write(), re-read groups / request_sets counts match (not byte-identical) | 2 of 4 samples failed; see the failure list (UnicodeDecodeError) |
+| .clip.54 | read_timeline() clip/decode.py:40; write_timeline() clip/encode.py:16 | Import works | None | <sample.clip>: parsing failed (both kind=None and ResourceKind.CLIP fail; there is only 1 clip sample) | Not tested (decode failed, so no round trip) | ClipFormatError: The c16 table overruns the file |
+| .uvs | UvsFile.read() uvs/uvs_file.py:63; write() :171; UvsHandler.read() uvs/uvs_handler.py:27 | Import works | None | Not tested: no .uvs.* sample found under <game root> or its natives/, REtool/, REasy/ | Not tested | No sample |
+| .uvar | UvarHandler.read() uvar/uvar_handler.py:236; rebuild() :245 | Import works | None | Not tested: no .uvar.* sample found | Not tested | No sample |
+| .motpack | read_motpack() motion/decode.py:69; read_file() :79 | Import works | None | Not tested: no .motpack.* sample found | Not tested | No sample |
+| .bnk (standalone file) | parse_soundbank() sound/bnk_parser.py:637 | Import works | Pure Python | Not tested: no standalone .bnk/.sbnk sample; the same entry point is already exercised by the spck sample | Not tested | No sample |
 
-说明：parsed_instances 为 0 不是失败——REasy 的 RSZ 字段数据在查看器/工具访问实例时按需解析（RszFile.parse_instance_fields），本次只验证文件头/表/对象表/实例表的解析。
+Note: parsed_instances being 0 is not a failure — REasy's RSZ field data is parsed on demand when a viewer/tool accesses an instance (RszFile.parse_instance_fields); this run only verified parsing of the file header/tables, object table and instance table.
 
-## 旧说法复现：GAC 改过的 motlist sequence 格式
+## Reproduction of the old claim: GAC-modified motlist sequence formats
 
-旧说法针对一批 GAC 改过的 motlist（按文件名里的系列名识别，此处不列出）。入口 motion.decode.read_file(data)；在 18 个此类样本上实测：4 个可读、14 个失败。
+The old claim concerns a batch of GAC-modified motlists (identified by the series name in the file name, not listed here). Entry point: motion.decode.read_file(data); tested on 18 such samples: 4 readable, 14 failed.
 
-| 结果 | 数量 | entries / motions | 异常类型与消息 |
+| Result | Count | entries / motions | Exception type and message |
 |---|---|---|---|
-| 可读 | 4 | entries / motions 计数可读 | — |
-| 失败 | 14 | — | 13 个 MotionFormatError: A sequence's track table does not follow its clip；1 个 ClipFormatError: The nodes table is not where the previous table ends |
+| Readable | 4 | entries / motions counts readable | — |
+| Failed | 14 | — | 13 × MotionFormatError: A sequence's track table does not follow its clip; 1 × ClipFormatError: The nodes table is not where the previous table ends |
 
-结论：旧说法可复现，但不是所有此类文件都失败——4 个可读样本表明需按文件判定。
+Conclusion: the old claim is reproducible, but not every such file fails — the 4 readable samples show that this must be judged per file.
 
-## 失败项（异常类型 + 原文）
+## Failures (exception type + original text)
 
-1. clip — file_handlers.clip.errors.ClipFormatError: The c16 table overruns the file（唯一的 .clip.54 样本）。
-2. rcol 样本 — UnicodeDecodeError: 'utf-16-le' codec can't decode bytes ...: illegal UTF-16 surrogate（出错位置随文件而定；RszFile.read_headless → parse_instance_fields → rsz_data_types.py:168 parse → read_string_utf16）。
-3. 另一 rcol 样本 — 同上。
-4. wem（spck 内） — ModuleNotFoundError: No module named 'fastwem'（wem_decoder.py:5 lazy import fastwem）。
-5. mesh FULL — 4 个样本中 3 个：ValueError: Canonical MESH contract: MeshData AABB chunk must be zero；LIGHT 可读但 rebuild()：CanonicalMeshWriteError: canonical serialization requires FULL mesh data。
-6. GAC motlist — 14 个样本：13 个 MotionFormatError: A sequence's track table does not follow its clip，1 个 ClipFormatError: The nodes table is not where the previous table ends。
+1. clip — file_handlers.clip.errors.ClipFormatError: The c16 table overruns the file (the only .clip.54 sample).
+2. rcol sample — UnicodeDecodeError: 'utf-16-le' codec can't decode bytes ...: illegal UTF-16 surrogate (the failing position depends on the file; RszFile.read_headless → parse_instance_fields → rsz_data_types.py:168 parse → read_string_utf16).
+3. Another rcol sample — same as above.
+4. wem (inside spck) — ModuleNotFoundError: No module named 'fastwem' (wem_decoder.py:5 lazy import fastwem).
+5. mesh FULL — 3 of 4 samples: ValueError: Canonical MESH contract: MeshData AABB chunk must be zero; readable in LIGHT, but rebuild() raises CanonicalMeshWriteError: canonical serialization requires FULL mesh data.
+6. GAC motlist — 14 samples: 13 × MotionFormatError: A sequence's track table does not follow its clip, 1 × ClipFormatError: The nodes table is not where the previous table ends.
 
-## 入口签名（照抄源码）
+## Entry signatures (copied from source)
 
-> 路径相对 <REasy source root>；类方法已标注 @classmethod 的 def 行。
+> Paths are relative to <REasy source root>; for class methods, the def line after @classmethod is cited.
 
 ```python
 # file_handlers/motion/decode.py
@@ -87,9 +87,9 @@ class MsgHandler:
     def rebuild(self) -> bytes          # :89
 # file_handlers/sound/
 parse_soundbank(data: bytes) -> BnkParseResult                        # bnk_parser.py:637
-rewrite_soundbank(...)                                                # bnk_parser.py:565（未测）
+rewrite_soundbank(...)                                                # bnk_parser.py:565 (untested)
 parse_pck_layout(data: bytes) -> _PckLayout | None                    # pck_codec.py:84
-rewrite_pck(data: bytes, replacements: dict[int, bytes], removed=(), languages=None) -> bytes  # pck_codec.py:221（未测）
+rewrite_pck(data: bytes, replacements: dict[int, bytes], removed=(), languages=None) -> bytes  # pck_codec.py:221 (untested)
 decode_wem(wem: bytes) -> Pcm                                        # wem_decoder.py:17
 read_wav(path) -> Pcm                                                # pcm.py:15
 write_wav(audio: Pcm, target) -> None                                # pcm.py:21
@@ -140,20 +140,20 @@ read_skeleton(data: bytes) -> SkeletonFile   # skeleton_file.py:70
 class RcolFile:
     def read(self, data: bytes | bytearray, file_version: int = 0, file_path: str = '') -> bool  # :43
     def write(self, file_version: int = 0) -> bytes                                              # :780
-# file_handlers/uvs/ (未测)
+# file_handlers/uvs/ (untested)
 class UvsFile:
     def read(self, data: bytes, version: int = 0) -> bool   # uvs_file.py:63
     def write(self) -> bytes                                # uvs_file.py:171
 class UvsHandler:
     def read(self, data: bytes)                             # uvs_handler.py:27
-# file_handlers/uvar/uvar_handler.py (未测)
+# file_handlers/uvar/uvar_handler.py (untested)
 class UvarHandler:
     def read(self, data: bytes)     # :236
     def rebuild(self) -> bytes      # :245
 ```
 
-## 实测命令与关键输出
-下面是一次运行的输出节选；与样本文件相关的计数、字节数和条目值已删除。
+## Test command and key output
+Below is an excerpt of one run's output; file-specific counts, byte sizes and entry values have been removed.
 
 ```
 $ cd <reasy-mcp checkout>
@@ -184,17 +184,17 @@ OK   imports                      0.08s uvs_file / uvar_handler / motion.decode 
 summary: 23 probes, 1 failed: ['clip']
 ```
 
-## 写出的文件
+## Files written
 
-- docs/headless_capability_matrix.md（本文件）
-- docs/headless_results.json（不在本仓库内；每个样本的原始数字与失败信息，含全部 GAC 样本逐项结果）
-- probe/headless/probe_capabilities.py（不在本仓库内；一条命令复跑，退出码 0，UTF-8 输出）
-- probe/headless/_run.log（不在本仓库内；本次运行的 stdout 日志，中间产物）
+- docs/headless_capability_matrix.md (this file)
+- docs/headless_results.json (not part of this repository; raw numbers and failure details for every sample, including per-item results for all GAC samples)
+- probe/headless/probe_capabilities.py (not part of this repository; reruns with one command, exit code 0, UTF-8 output)
+- probe/headless/_run.log (not part of this repository; stdout log of this run, an intermediate artifact)
 
-## 未测与原因
+## Untested items and reasons
 
-- .uvs、.uvar、.motpack、独立 .bnk：在游戏目录、natives/、REtool/、REasy/ 及常见模组目录中均无样本；仅确认对应模块可导入。
-- .pak 按名过滤、条目解包、CachedPakReader.get_file()：本次只验证索引读取；pak 内条目名不在 pak 内（仅哈希），未接入名称映射。
-- rewrite_soundbank / rewrite_pck：未做 spck 写回；本次只验证解析。
-- .clip 写回：decode 失败，无法往返。
-- 未验证依赖 fastwem / fastkey / fasttexenc / fastgraph 的路径（本机缺失且无编译器）。
+- .uvs, .uvar, .motpack, standalone .bnk: no samples in the game directory, natives/, REtool/, REasy/ or common mod directories; only confirmed that the corresponding modules import.
+- .pak name filtering, entry unpacking, CachedPakReader.get_file(): this run only verified index reading; pak entries have no names inside the pak (hashes only), and no name mapping was wired in.
+- rewrite_soundbank / rewrite_pck: no spck write-back was done; this run only verified parsing.
+- .clip write-back: decode failed, so no round trip.
+- Paths that depend on fastwem / fastkey / fasttexenc / fastgraph were not verified (missing on this machine and there is no compiler).

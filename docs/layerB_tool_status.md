@@ -1,19 +1,19 @@
-# Layer B 工具实测可用性矩阵（55 个 REasy 内置 AI 工具）
+# Layer B tool test availability matrix (55 REasy built-in AI tools)
 
-命令：`cd <reasy-mcp> && PYTHONDONTWRITEBYTECODE=1 python -X utf8 probe/layerB/run_layerB.py`（该实测脚本不在本仓库内）
-宿主：`reasy_mcp.host.ReasyHost` + `HostConfig.from_env()`（离屏，QT_QPA_PLATFORM=offscreen，runtime 指向 tmp/layerB/runtime）；默认策略不允许写盘。
-结果文件：`docs/layerB_tool_status.json`（不在本仓库内，含样本路径；数组 55 条，字段 name/category/call/outcome/error_type/error/dialogs/evidence + blocker/writes_disk/with_writes_enabled）。
+Command: `cd <reasy-mcp> && PYTHONDONTWRITEBYTECODE=1 python -X utf8 probe/layerB/run_layerB.py` (that test script is not part of this repository)
+Host: `reasy_mcp.host.ReasyHost` + `HostConfig.from_env()` (offscreen, QT_QPA_PLATFORM=offscreen, runtime points to tmp/layerB/runtime); the default policy does not allow disk writes.
+Result file: `docs/layerB_tool_status.json` (not part of this repository, contains sample paths; array of 55 entries, fields name/category/call/outcome/error_type/error/dialogs/evidence + blocker/writes_disk/with_writes_enabled).
 
-环境：REasy 0.8.0，Python 3.15.3，scene_workspace=disabled: disabled by host policy; set REASY_MCP_ENABLE_SCENE_WORKSPACE=1 to enable it
-本轮 tabs_without_viewer 数量：0；dialogs_intercepted：0
-样本 SHA-256 前后一致（脚本内断言）：是，覆盖 7 个原始样本。
-写盘实测只在 tmp/layerB 下的副本上进行（第二进程 REASY_MCP_ALLOW_DISK_WRITES=1，仅 copies/、filops2/、exports/）。
+Environment: REasy 0.8.0, Python 3.15.3, scene_workspace=disabled: disabled by host policy; set REASY_MCP_ENABLE_SCENE_WORKSPACE=1 to enable it
+tabs_without_viewer count this round: 0; dialogs_intercepted: 0
+Sample SHA-256 unchanged before/after (asserted in the script): yes, covering 7 original samples.
+Disk-write tests were performed only on copies under tmp/layerB (second process with REASY_MCP_ALLOW_DISK_WRITES=1, only copies/, filops2/, exports/).
 
-outcome 口径：ok=默认策略下真实调用成功；denied=被宿主写盘策略拒绝（confirm 回调返回 CANCEL，无弹窗）；needs_prerequisite=工具正确报缺前置（工程/PAK/标签页/报告/分析/查看器）；failed=其他异常。dialogs=本次调用被宿主拦截的模态框数。
+outcome definitions: ok = real call succeeded under the default policy; denied = rejected by the host's disk-write policy (confirm callback returns CANCEL, no dialog); needs_prerequisite = the tool correctly reported a missing prerequisite (project/PAK/tab/report/analysis/viewer); failed = other exceptions. dialogs = number of modal dialogs intercepted by the host during this call.
 
-## 汇总表（55 行）
+## Summary table (55 rows)
 
-| 工具 | 类别 | 结果 | 依据 |
+| Tool | Category | Result | Basis |
 |---|---|---|---|
 | get_reasy_context | context | ok | ok=True keys=active_project,active_game,active_tab_id,active_workspace,standalone_tab_count,open_projects,open_tabs |
 | inspect_file_update_report | context | needs_prerequisite | No completed RSZ or MSG file update report is available. |
@@ -27,8 +27,8 @@ outcome 口径：ok=默认策略下真实调用成功；denied=被宿主写盘�
 | list_projects | project | ok | ok=True keys=projects_root,projects,count,truncated |
 | open_project | project | ok | ok=True keys=opened,dialog_shown |
 | close_active_project | project | ok | ok=True keys=closed |
-| save_active_file | file | denied | Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.；写入开启(tmp 副本)=ok，写盘=True |
-| save_all_modified_files | file | denied | Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.；写入开启(tmp 副本)=ok，写盘=True |
+| save_active_file | file | denied | Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.; with writes enabled (tmp copy)=ok, writes_disk=True |
+| save_all_modified_files | file | denied | Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.; with writes enabled (tmp copy)=ok, writes_disk=True |
 | inspect_mdf | mdf_read | ok | ok=True keys=mode,files,count,read_in_memory,tabs_activated |
 | compare_mdf_files | mdf_read | ok | ok=True keys=identical,difference_count,differences,truncated,left,right,selection_misses,read_in_memory,tabs_activated,files_modified |
 | copy_mdf_values | mdf_edit | ok | ok=True keys=status,source,source_file,destination,destination_file,destination_pak_backed,editable_in_memory,save_requires_copy,destination_version,d |
@@ -51,7 +51,7 @@ outcome 口径：ok=默认策略下真实调用成功；denied=被宿主写盘�
 | delete_mdf_shader_lod | mdf_edit | ok | ok=True keys=material,shader_lod_index,action,target |
 | list_folder_entries | file_management | ok | ok=True keys=root,path,entries,count,truncated |
 | plan_file_operations | file_management | ok | ok=True keys=plan_id,root,operation_count,total_size,contains_delete,operations,status,expires_in_seconds,action_mode,confirmation_required,permanent_ |
-| apply_file_operations | file_management | denied | Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.；写入开启(tmp 副本)=ok，写盘=True |
+| apply_file_operations | file_management | denied | Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.; with writes enabled (tmp copy)=ok, writes_disk=True |
 | inspect_msg | msg_read | ok | ok=True keys=files,file_count,read_in_memory,tabs_activated |
 | compare_msg_files | msg_read | ok | ok=True keys=identical,difference_count,differences,truncated,left,right,selection_misses,read_in_memory,tabs_activated,files_modified |
 | select_msg_entry | msg_read | ok | ok=True keys=entry_index,uuid,name,language_code |
@@ -59,8 +59,8 @@ outcome 口径：ok=默认策略下真实调用成功；denied=被宿主写盘�
 | copy_msg_values | msg_edit | ok | ok=True keys=status,cancelled,changes_planned,changes_applied,added_element_count,changes,source_only_value_count,source_only_values,source_only_detai |
 | migrate_msg_files | msg_edit | needs_prerequisite | This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the A |
 | update_msg_mod_folder | msg_edit | needs_prerequisite | This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the A |
-| import_msg_json | msg_edit | needs_prerequisite | JSON file does not exist: tmp/layerB/exports/msg_export.json；写入开启(tmp 副本)=ok |
-| export_msg_json | msg_read | denied | Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.；写入开启(tmp 副本)=ok，写盘=True |
+| import_msg_json | msg_edit | needs_prerequisite | JSON file does not exist: tmp/layerB/exports/msg_export.json; with writes enabled (tmp copy)=ok |
+| export_msg_json | msg_read | denied | Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.; with writes enabled (tmp copy)=ok, writes_disk=True |
 | inspect_rsz | rsz_read | ok | ok=True keys=files,count |
 | describe_rsz_types | rsz_read | ok | ok=True keys=types,missing |
 | search_rsz | rsz_read | ok | ok=True keys=query,mode,matches,match_count,truncated,arrays_truncated |
@@ -71,42 +71,42 @@ outcome 口径：ok=默认策略下真实调用成功；denied=被宿主写盘�
 | inspect_rsz_mod_folder_analysis | rsz_edit | needs_prerequisite | RSZ update analysis was not found: deadbeef. Analyze the mod folder again. |
 | update_rsz_mod_folder | rsz_edit | needs_prerequisite | This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the A |
 
-## 一、现在就能用（默认策略下 ok）：39 个
+## I. Usable now (ok under the default policy): 39
 
-`get_reasy_context`、`enable_ai_capability`、`activate_open_tab`、`list_project_files`、`open_project_file`、`open_file`、`list_projects`、`open_project`、`close_active_project`、`inspect_mdf`、`compare_mdf_files`、`copy_mdf_values`、`batch_edit_files`、`select_mdf_material`、`edit_mdf_header`、`add_mdf_material`、`delete_mdf_material`、`edit_mdf_overview`、`edit_mdf_flags`、`upsert_mdf_texture`、`delete_mdf_texture`、`upsert_mdf_parameter`、`delete_mdf_parameter`、`upsert_mdf_gpu_buffer`、`delete_mdf_gpu_buffer`、`upsert_mdf_shader_lod`、`delete_mdf_shader_lod`、`list_folder_entries`、`plan_file_operations`、`inspect_msg`、`compare_msg_files`、`select_msg_entry`、`edit_msg`、`copy_msg_values`、`inspect_rsz`、`describe_rsz_types`、`search_rsz`、`trace_rsz_references`、`edit_rsz`
+`get_reasy_context`, `enable_ai_capability`, `activate_open_tab`, `list_project_files`, `open_project_file`, `open_file`, `list_projects`, `open_project`, `close_active_project`, `inspect_mdf`, `compare_mdf_files`, `copy_mdf_values`, `batch_edit_files`, `select_mdf_material`, `edit_mdf_header`, `add_mdf_material`, `delete_mdf_material`, `edit_mdf_overview`, `edit_mdf_flags`, `upsert_mdf_texture`, `delete_mdf_texture`, `upsert_mdf_parameter`, `delete_mdf_parameter`, `upsert_mdf_gpu_buffer`, `delete_mdf_gpu_buffer`, `upsert_mdf_shader_lod`, `delete_mdf_shader_lod`, `list_folder_entries`, `plan_file_operations`, `inspect_msg`, `compare_msg_files`, `select_msg_entry`, `edit_msg`, `copy_msg_values`, `inspect_rsz`, `describe_rsz_types`, `search_rsz`, `trace_rsz_references`, `edit_rsz`
 
-## 二、需要前置条件（或策略开关）：16 个
+## II. Requires prerequisites (or a policy switch): 16
 
-- `inspect_file_update_report`：needs_prerequisite — No completed RSZ or MSG file update report is available.
-- `list_pak_files`：needs_prerequisite — No REasy project is active.
-- `open_pak_file`：needs_prerequisite — No REasy project is active.
-- `save_active_file`：denied — Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.（开启写盘后的 tmp 副本实测：ok，写盘=True）
-- `save_all_modified_files`：denied — Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.（开启写盘后的 tmp 副本实测：ok，写盘=True）
-- `migrate_mdf_files`：needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
-- `update_mod_folder`：needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
-- `apply_file_operations`：denied — Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.（开启写盘后的 tmp 副本实测：ok，写盘=True）
-- `migrate_msg_files`：needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
-- `update_msg_mod_folder`：needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
-- `import_msg_json`：needs_prerequisite — JSON file does not exist: tmp/layerB/exports/msg_export.json（开启写盘后的 tmp 副本实测：ok，写盘=False）
-- `export_msg_json`：denied — Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them.（开启写盘后的 tmp 副本实测：ok，写盘=True）
-- `migrate_rsz_files`：needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
-- `analyze_rsz_mod_folder_update`：needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
-- `inspect_rsz_mod_folder_analysis`：needs_prerequisite — RSZ update analysis was not found: deadbeef. Analyze the mod folder again.
-- `update_rsz_mod_folder`：needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
+- `inspect_file_update_report`: needs_prerequisite — No completed RSZ or MSG file update report is available.
+- `list_pak_files`: needs_prerequisite — No REasy project is active.
+- `open_pak_file`: needs_prerequisite — No REasy project is active.
+- `save_active_file`: denied — Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them. (tested on a tmp copy with writes enabled: ok, writes_disk=True)
+- `save_all_modified_files`: denied — Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them. (tested on a tmp copy with writes enabled: ok, writes_disk=True)
+- `migrate_mdf_files`: needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
+- `update_mod_folder`: needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
+- `apply_file_operations`: denied — Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them. (tested on a tmp copy with writes enabled: ok, writes_disk=True)
+- `migrate_msg_files`: needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
+- `update_msg_mod_folder`: needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
+- `import_msg_json`: needs_prerequisite — JSON file does not exist: tmp/layerB/exports/msg_export.json (tested on a tmp copy with writes enabled: ok, writes_disk=False)
+- `export_msg_json`: denied — Disk-writing tools are denied by policy. Set REASY_MCP_ALLOW_DISK_WRITES=1 to allow them. (tested on a tmp copy with writes enabled: ok, writes_disk=True)
+- `migrate_rsz_files`: needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
+- `analyze_rsz_mod_folder_update`: needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
+- `inspect_rsz_mod_folder_analysis`: needs_prerequisite — RSZ update analysis was not found: deadbeef. Analyze the mod folder again.
+- `update_rsz_mod_folder`: needs_prerequisite — This file update cannot continue. The user must open the relevant game project themselves and load that game's PAK files in the Project Browser; the AI assistant will not
 
-## 三、当前环境不可用及原因：0 个
+## III. Unavailable in the current environment and why: 0
 
 
-## 备注
-- 依赖前置的调用顺序：open_file(scn/msg/msg2/mdf/mdf2) → activate_open_tab → inspect_* → edit_*；open_project 使用 tmp/layerB/projects/RE4/LayerBDemo（副本，非用户工程）。
-- apply_file_operations 在默认策略下 denied；第二进程在 tmp/layerB/filops2 复制 a.txt→b.txt 实测成功。save_active_file/save_all_modified_files/export_msg_json 在 tmp/layerB/copies 的 MSG 副本上实测成功；import_msg_json 导入该导出文件成功。
-- 实测发现（save_active_file 后继续编辑）：save_active_file 成功后 tab.modified=False 但 viewer.modified 仍为 True；再次 edit_msg 返回 changes_applied=1 却不置 tab.modified（FileTab.handle_file_save 只清 tab.modified，ui/file_tab.py:497；MsgViewer._set_modified 仅在值变化时 emit，file_handlers/msg/msg_viewer.py:658-661），因此紧接着的 save_all_modified_files 报 requested_count=0、不写盘（diagnostic 实测）。本矩阵的 save_all_modified_files 结果在独立副本上测得。
-- 被排除的 5 个 REasy 工具（必然弹模态框，不在 55 个内）：show_open_project_dialog、show_create_project_dialog、show_project_settings、export_mod、add_pak_file_to_project。
-- 脚本：probe/layerB/run_layerB.py（不在本仓库内）；所有原始样本 SHA-256 在脚本末尾断言，不等则以非 0 退出。
+## Notes
+- Call order when prerequisites are involved: open_file(scn/msg/msg2/mdf/mdf2) → activate_open_tab → inspect_* → edit_*; open_project uses tmp/layerB/projects/RE4/LayerBDemo (a copy, not a user project).
+- apply_file_operations is denied under the default policy; a second process successfully copied a.txt→b.txt under tmp/layerB/filops2. save_active_file/save_all_modified_files/export_msg_json succeeded on MSG copies under tmp/layerB/copies; import_msg_json successfully imported that exported file.
+- Test finding (continuing to edit after save_active_file): after save_active_file succeeds, tab.modified=False but viewer.modified is still True; another edit_msg returns changes_applied=1 without setting tab.modified (FileTab.handle_file_save only clears tab.modified, ui/file_tab.py:497; MsgViewer._set_modified only emits when the value changes, file_handlers/msg/msg_viewer.py:658-661); therefore the immediately following save_all_modified_files reports requested_count=0 and writes nothing (diagnostic test). The save_all_modified_files result in this matrix was measured on an independent copy.
+- The 5 excluded REasy tools (always show a modal dialog, not among the 55): show_open_project_dialog, show_create_project_dialog, show_project_settings, export_mod, add_pak_file_to_project.
+- Script: probe/layerB/run_layerB.py (not part of this repository); SHA-256 of all original samples is asserted at the end of the script, and a mismatch exits with non-0 status.
 
-## 宿主修复（2026-12-15，Lead）
+## Host fix (2026-12-15, Lead)
 
-上面「实测发现」里的陈旧脏标记问题已在宿主层修复：保存成功后，宿主清掉查看器上残留的 modified 标记
-（host.py 的 _clear_stale_viewer_flags），之后的编辑会重新把标签页标为已修改，save_all_modified_files 不再跳过。
-回归测试：server/tests/run_host_save_checks.py（编辑 → 保存 → 再编辑 → 全部保存，只在 tmp 副本上写盘）。
-REasy 源码未改动。
+The stale dirty-flag problem from "Test finding" above has been fixed in the host layer: after a successful save, the host clears the leftover modified flag on the viewer
+(_clear_stale_viewer_flags in host.py); subsequent edits mark the tab modified again, and save_all_modified_files no longer skips.
+Regression test: server/tests/run_host_save_checks.py (edit → save → edit again → save all, writing only to tmp copies).
+The REasy source was not modified.
