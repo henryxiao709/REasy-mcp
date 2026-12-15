@@ -24,7 +24,7 @@ The file-level tools parse files straight from disk. Five REasy tools that alway
 - An installed REasy, for `REasy.exe`. It is read once to extract native modules.
 - The Python packages in `requirements.txt`. REasy's own `requirements.txt` lists more; only these were needed for the tools and tests here.
 
-## Setup
+## Setup (U can ask ai to help u to install 2)
 
 1. Install the packages: `python -m pip install -r requirements.txt`
 2. Extract the native modules: `python setup/extract_native.py --exe <path to REasy.exe>`. They go to `native/`, which git does not track. The source tree ships only two of them; without the rest REasy cannot create editor viewers.
