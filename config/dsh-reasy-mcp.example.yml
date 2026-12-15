@@ -1,0 +1,19 @@
+# REasy MCP server: REasy hosted headless, over stdio.
+# One row inserted at the top level of the profile composition.
+# Replace every placeholder; paths must be absolute.
+- insert:
+    - id: mcp-server-reasy
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: reasy
+        transport: stdio
+        command: '<python.exe>'
+        args: ['-X', 'utf8', '-m', 'reasy_mcp.server']
+        cwd: '<reasy-mcp>/server'
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          REASY_MCP_SOURCE: '<REasy source root>'
+          REASY_MCP_GAME: '<game root>'
+        toolLoading: on-demand
+        startupTimeoutMs: 60000
+        toolCallTimeoutMs: 120000

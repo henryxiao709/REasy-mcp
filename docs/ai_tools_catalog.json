@@ -1,0 +1,3964 @@
+[
+  {
+    "name": "get_reasy_context",
+    "description": "Get every open project and tab, including standalone/direct-open, active, modified, detached, PAK-backed, and in-memory editability state.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_get_reasy_context",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_game",
+      "current_project",
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "current_game",
+      "current_project",
+      "project_workspace"
+    ],
+    "handler_source": "ui/ai/tools.py:2419",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_open_tab_records 读 app.project_workspace/tabs 与 app.get_active_tab；另读 app.current_project/current_game（ui/ai/tools.py:2343,2419-2457）"
+    }
+  },
+  {
+    "name": "inspect_file_update_report",
+    "description": "Retrieve exact details retained after completed RSZ or MSG disk/folder updates. It can list prior updates or page the latest update's imported value changes, new elements from either the mod or latest PAK, AI-kept latest values, unresolved differences, and per-file counts. Omit update_id to inspect the most recent update.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_inspect_file_update_report",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "update_id": {
+          "type": "string",
+          "description": "Optional update ID returned by an updater. Omit for the most recent successful update."
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "imported",
+            "new_elements",
+            "kept_latest",
+            "unresolved",
+            "files",
+            "updates"
+          ],
+          "description": "Report section; defaults to summary."
+        },
+        "file": {
+          "type": "string",
+          "description": "Optional case-insensitive file, PAK path, or output-path filter."
+        },
+        "query": {
+          "type": "string",
+          "description": "Optional case-insensitive search across paths, values, kinds, reasons, and decisions."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Maximum rows; defaults to 50."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:2229",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "仅读 self._file_update_reports（ui/ai/tools.py:2229），无 self.app"
+    }
+  },
+  {
+    "name": "enable_ai_capability",
+    "description": "Load tools for the next round. Use 'mdf', 'msg', or 'rsz' for format inspection; use the corresponding *_edit capability only for requested changes. RSZ covers USER/SCN/PFB and headless RSZ containers such as RCOL. Use 'mdf_three_way' only after an explicit three-way request, 'mdf_folder_update' only for an explicitly requested external-folder rebuild, and 'pak' only for explicitly requested game-archive, game-original, or vanilla sources.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_enable_ai_capability",
+    "required": [
+      "capability"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "capability": {
+          "type": "string",
+          "enum": [
+            "file_management",
+            "mdf",
+            "mdf_edit",
+            "mdf_folder_update",
+            "mdf_three_way",
+            "msg",
+            "msg_edit",
+            "pak",
+            "rsz",
+            "rsz_edit"
+          ]
+        }
+      },
+      "required": [
+        "capability"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:2024",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "仅改 self._enabled_capabilities（ui/ai/tools.py:2024-2060），无 self.app"
+    }
+  },
+  {
+    "name": "activate_open_tab",
+    "description": "Switch to an already-open REasy tab without reopening its file or losing unsaved in-memory edits.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_activate_open_tab",
+    "required": [
+      "tab"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tab": {
+          "type": "string",
+          "description": "Exact tab ID returned by get_reasy_context, or an unambiguous open path or title."
+        }
+      },
+      "required": [
+        "tab"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "notebook",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:2512",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_resolve_open_tab（tools.py:2464）要求已开 tab；_focus_open_tab（2539）用 app.project_workspace.focus_open_tab/notebook/tabs"
+    }
+  },
+  {
+    "name": "list_project_files",
+    "description": "List files of any type in the active REasy project without a dialog. Search here first when the user requests a file from or in their project. Every match includes its absolute disk path and complete project-relative path.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_list_project_files",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Optional case-insensitive relative-path filter."
+        },
+        "extension": {
+          "type": "string",
+          "description": "Optional format suffix such as .mdf2, .scn, .mesh, or .tex. Numeric game versions are matched automatically."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum results; defaults to 200."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:2733",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_project_root 需 app.current_project（tools.py:2575,2733）；root.rglob 只读（2761-2801）"
+    }
+  },
+  {
+    "name": "open_project_file",
+    "description": "Open an exact file from the active project directly without a dialog. Use this, not a PAK opener, when the user requested the project copy.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_open_project_file",
+    "required": [
+      "path"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Exact absolute path or project_relative_path returned by list_project_files."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "_open_path",
+      "current_project",
+      "get_active_tab",
+      "project_workspace"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "_open_path",
+      "get_active_tab"
+    ],
+    "handler_source": "ui/ai/tools.py:2804",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "conditional",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "conditional",
+      "mutates_disk": "no",
+      "basis": "_active_project_root；app._open_path→add_tab（ui/main_window.py:395,1278）：同文件已开且 modified / JSON 路径未设 / RSZ 枚举提示时会弹 QMessageBox"
+    }
+  },
+  {
+    "name": "list_pak_files",
+    "description": "List file paths from configured game PAKs. Use only for an explicit PAK/game-original request or a user-confirmed fallback, never instead of searching a requested project.",
+    "capability": "pak",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_list_pak_files",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Optional case-insensitive path filter. Use a distinctive name, folder, or format marker such as .mdf2."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum results; defaults to 200."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project",
+      "proj_dock"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:2934",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_configured_pak_paths→_loaded_project_pak_state 读 app.current_project 与 app.proj_dock._pak_selected_paks/_pak_all_paths（tools.py:2829,2920,2934）；需工程+已加载 PAK 索引"
+    }
+  },
+  {
+    "name": "open_pak_file",
+    "description": "Open an exact file path from configured game PAKs when REasy supports its format. Format-specific tools may become available afterward; changes cannot be written back into the archive.",
+    "capability": "pak",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_open_pak_file",
+    "required": [
+      "path"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Exact PAK-relative path returned by list_pak_files."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project",
+      "get_active_tab",
+      "proj_dock",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "proj_dock"
+    ],
+    "handler_source": "ui/ai/tools.py:2978",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "conditional",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "conditional",
+      "mutates_disk": "no",
+      "basis": "app.proj_dock._open_pak_path_in_editor（tools.py:2978）→_open_pak_tab（ui/project_manager/manager.py:1414）；_warn_if_project_copy_exists 成功路径上弹 QMessageBox.information（manager.py:302,314）"
+    }
+  },
+  {
+    "name": "add_pak_file_to_project",
+    "description": "Extract an exact file path from configured game PAKs into the active project. Use only for an explicit PAK/game-original source or confirmed fallback.",
+    "capability": "pak",
+    "mutation": false,
+    "persistent": true,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_add_pak_file_to_project",
+    "required": [
+      "path"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Exact PAK-relative path returned by list_pak_files."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project",
+      "proj_dock"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "proj_dock"
+    ],
+    "handler_source": "ui/ai/tools.py:3013",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "no",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "app.proj_dock._extract_from_paks_to_project 写工程文件（tools.py:3013；manager.py:1456）且成功必弹 QMessageBox.information（manager.py:1482）；覆盖询问（manager.py:285）；persistent"
+    }
+  },
+  {
+    "name": "open_file",
+    "description": "Open an existing file by an exact filesystem path. This does not require a project; with no active project the file opens in a standalone tab.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_open_file",
+    "required": [
+      "path"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute or working-directory-relative file path."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "_open_path",
+      "get_active_tab",
+      "notebook",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "_open_path"
+    ],
+    "handler_source": "ui/ai/tools.py:3025",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "conditional",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "conditional",
+      "mutates_disk": "no",
+      "basis": "app._open_path→add_tab 新开 tab（tools.py:3025；ui/main_window.py:395,1278）；_open_tab_records/_focus_open_tab；RSZ 提示或加载异常时会弹 QMessageBox"
+    }
+  },
+  {
+    "name": "show_open_project_dialog",
+    "description": "Show REasy's project library dialog only when the user explicitly asks for it. Never use it to satisfy a file-update prerequisite.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_show_open_project_dialog",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "open_project"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "open_project"
+    ],
+    "handler_source": "ui/ai/tools.py:3085",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "no",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "no",
+      "basis": "QTimer.singleShot(0, app.open_project)（tools.py:3085）→ProjectPickerDialog.exec()（ui/main_window.py:624,631）"
+    }
+  },
+  {
+    "name": "list_projects",
+    "description": "Search REasy's project library directly without opening its UI.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_list_projects",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Optional case-insensitive name, path, description, or author filter."
+        },
+        "game": {
+          "type": "string",
+          "description": "Optional exact game identifier such as RE4 or DMC5."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project",
+      "project_library"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "current_project",
+      "project_library"
+    ],
+    "handler_source": "ui/ai/tools.py:2616",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "app.project_library.entries()/root 与 app.current_project（tools.py:2616-2641）；只读"
+    }
+  },
+  {
+    "name": "open_project",
+    "description": "Directly open or switch to an existing REasy project without showing the project library. Never use it to satisfy a file-update prerequisite; the user must open that project themselves.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_open_project",
+    "required": [
+      "project"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "Exact project name, library-relative path, or path returned by list_projects."
+        },
+        "game": {
+          "type": "string",
+          "description": "Optional game identifier used to disambiguate duplicate names."
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "proj_dock",
+      "project_library",
+      "project_workspace"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "project_workspace"
+    ],
+    "handler_source": "ui/ai/tools.py:2709",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "yes",
+      "basis": "app.project_workspace.open→activate 会 app.save_settings 写 settings.json（tools.py:2709；project_workspace.py:91,132；settings.py:215-217）；失败时 _warn QMessageBox（project_workspace.py:89）"
+    }
+  },
+  {
+    "name": "close_active_project",
+    "description": "Close the active project directly. REasy may ask about unsaved files.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_close_active_project",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project",
+      "proj_dock",
+      "project_workspace"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "project_workspace"
+    ],
+    "handler_source": "ui/ai/tools.py:2721",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "conditional",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "conditional",
+      "mutates_disk": "conditional",
+      "basis": "_active_project_root；app.project_workspace.close() 默认 confirm=True（tools.py:2721；project_workspace.py:245）→modified tab 弹 QMessageBox.question（main_window.py:672,680），选 Yes 则 on_save 写盘（691）"
+    }
+  },
+  {
+    "name": "show_create_project_dialog",
+    "description": "Show REasy's guided new-project dialog only when explicitly requested. Never use it to satisfy a file-update prerequisite.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_show_create_project_dialog",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "new_project"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "new_project"
+    ],
+    "handler_source": "ui/ai/tools.py:3089",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "no",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "conditional",
+      "basis": "app.new_project()（tools.py:3089）→QInputDialog/QFileDialog/QMessageBox（ui/main_window.py:595-612）；完成后 os.makedirs（615）；应用级模态"
+    }
+  },
+  {
+    "name": "show_project_settings",
+    "description": "Show settings for the active project.",
+    "capability": null,
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_show_project_settings",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project",
+      "proj_dock"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "proj_dock"
+    ],
+    "handler_source": "ui/ai/tools.py:3093",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "no",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "conditional",
+      "basis": "_active_project_root；app.proj_dock._proj_settings()→ProjectSettingsDialog.exec()（tools.py:3093；manager.py:1910-1914）；对话框确认后可写工程配置"
+    }
+  },
+  {
+    "name": "export_mod",
+    "description": "Start export of the active project. The UI may ask for configuration or downloads.",
+    "capability": null,
+    "mutation": false,
+    "persistent": true,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_export_mod",
+    "required": [
+      "format"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "fluffy_zip",
+            "pak"
+          ]
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project",
+      "proj_dock"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "proj_dock"
+    ],
+    "handler_source": "ui/ai/tools.py:3098",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "no",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "_active_project_root；app.proj_dock._export_zip/_export_mod（tools.py:3098）→ QMessageBox 与 _show_export_done_dialog.exec()（manager.py:1941,1974,1983,1988）并写 Mods/*.zip|.pak（manager.py:1960-1966,1991-2003）；persistent"
+    }
+  },
+  {
+    "name": "save_active_file",
+    "description": "Save the active file through REasy. For a PAK-backed tab this routes to a project copy or Save As; it never writes into the PAK archive. Use only when the user explicitly asks to save.",
+    "capability": null,
+    "mutation": false,
+    "persistent": true,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_save_active_file",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "get_active_tab"
+    ],
+    "handler_source": "ui/ai/tools.py:3108",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "conditional",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "app.get_active_tab→tab.direct_save（tools.py:3108；ui/file_tab.py:555）；PAK-backed 走 prepare_pak_tab_direct_save 的 QMessageBox/info（manager.py:250-283）；无 filename 走 QFileDialog（file_tab.py:573,579）；persistent 默认授权确认"
+    }
+  },
+  {
+    "name": "save_all_modified_files",
+    "description": "Save every modified file across all open REasy projects, scratch tabs, detached tabs, and scene-managed editors. Use only when the user explicitly asks to save all edited files.",
+    "capability": null,
+    "mutation": false,
+    "persistent": true,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_save_all_modified_files",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "save_all_modified_files",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "save_all_modified_files"
+    ],
+    "handler_source": "ui/ai/tools.py:3118",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "conditional",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "app.save_all_modified_files（tools.py:3118；main_window.py:1456）→save_modified_tabs 逐个 direct_save（ui/project_manager/project_sessions.py:224）；0 个 modified 时无需 tab；persistent"
+    }
+  },
+  {
+    "name": "inspect_mdf",
+    "description": "Batch-inspect one or more open MDF editors directly from their in-memory data without switching tabs. Compact output is the default when neither materials nor all_materials is provided and omits parameter values, so it cannot establish that files are identical. Provide several materials to read them all in one call; use compare_mdf_files for exact comparison.",
+    "capability": "mdf",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_inspect_mdf",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "description": "Optional open-tab IDs, paths, or unambiguous titles. Omit to inspect the active MDF."
+        },
+        "all_open": {
+          "type": "boolean",
+          "description": "Inspect every currently open MDF. Do not combine with tabs."
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "maxItems": 128,
+          "description": "Optional material names or zero-based indices to inspect in full across every target MDF."
+        },
+        "all_materials": {
+          "type": "boolean",
+          "description": "Return every material in full. Do not combine with materials; omit both detail selectors when full data is unnecessary."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:3421",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_resolve_mdf_targets 从 _open_tab_records 与 app.get_active_tab 取已开 MDF tab（tools.py:3356,3421）；只读内存数据"
+    }
+  },
+  {
+    "name": "compare_mdf_files",
+    "description": "Read-only exact comparison of two open MDFs using their current in-memory data. Compares supported header and material values, including numeric parameter values, with table rows matched by identity. Returns only differences and never activates, copies, or edits either tab. Omit left and right when exactly two MDFs are open; otherwise provide both tab references. Use this—not inspect_mdf summaries—when the user asks whether two MDFs differ.",
+    "capability": "mdf",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_compare_mdf_files",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "left": {
+          "type": "string",
+          "description": "Optional open-tab ID, unambiguous title, or open path for the first MDF."
+        },
+        "right": {
+          "type": "string",
+          "description": "Optional open-tab ID, unambiguous title, or open path for the second MDF."
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 128,
+          "description": "Optional material names to compare. Omit to compare every material."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum difference details to return. The total count is always reported."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:3773",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_resolve_open_tab（tools.py:2464）或 _resolve_mdf_targets（3356,3773）；需两个已开 MDF tab；只读"
+    }
+  },
+  {
+    "name": "copy_mdf_values",
+    "description": "Safely copy values shared by two MDFs through the destination's visible editor. Direction is literal: values flow from source to destination, and REasy asks the user to confirm that resolved direction before applying changes. Rows are matched by material and parameter/buffer name, texture type, or shader-LOD index; destination-only materials and rows are preserved and reported as differences. Destination parameter structure is also preserved. Optional selectors limit the copy. Source-only rows are reported and are added only when include_source_only is explicitly true. A PAK-backed destination is edited directly in memory without extraction, keeps its MDF version, and stays unsaved.",
+    "capability": "mdf_edit",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": true,
+    "unsaved_result": true,
+    "handler_name": "_copy_mdf_values",
+    "required": [
+      "source",
+      "destination"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The FROM side: open-tab ID, unambiguous title, or exact filesystem path for the MDF whose values should be read and copied. Filesystem paths are opened when needed."
+        },
+        "destination": {
+          "type": "string",
+          "description": "The TO side: open-tab ID, unambiguous title, or exact filesystem path for the MDF that should be modified to receive the values. Use the tab ID returned by open_pak_file for a PAK-backed destination."
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 128,
+          "description": "Optional material names to copy. Omit to process every source material."
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "flags",
+              "gpu_buffers",
+              "header",
+              "overview",
+              "parameters",
+              "shader_lods",
+              "textures"
+            ]
+          },
+          "maxItems": 7,
+          "description": "Optional MDF sections to copy. Omit to process every section."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "maxItems": 256,
+          "description": "Optional field or row identities within the selected sections: overview/flag names, texture types, parameter or GPU-buffer names, header fields, or shader-LOD indices."
+        },
+        "include_source_only": {
+          "type": "boolean",
+          "description": "Also add source materials and rows missing from the destination. Default false; use true only when the user explicitly requests additions that are absent from the destination, not merely when they say 'all values'. Destination-only data is never deleted."
+        }
+      },
+      "required": [
+        "source",
+        "destination"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "_open_path",
+      "get_active_tab",
+      "notebook",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": true,
+    "blocking_dialog_hits": [
+      "ui/ai/tools.py:5590 self._action_policy.show_confirmation",
+      "ui/ai/action_policy.py:72 QMessageBox",
+      "ui/ai/action_policy.py:73 QMessageBox",
+      "ui/ai/action_policy.py:78 QMessageBox",
+      "ui/ai/action_policy.py:83 QMessageBox",
+      "ui/ai/action_policy.py:90 QMessageBox",
+      "ui/ai/action_policy.py:94 dialog.exec"
+    ],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:5618",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "no",
+      "basis": "_resolve_or_open_mdf_tab 自动 app._open_path（tools.py:3504,5618）；_confirm_file_copy_for_request（5604）→_action_policy.request→默认 show_file_copy_confirmation→QMessageBox.exec（action_policy.py:72,94）；仅改内存，saved:false（5710）"
+    }
+  },
+  {
+    "name": "migrate_mdf_files",
+    "description": "Run an explicitly requested three-way MDF migration for one or more files. Requires the user to first open the relevant game project with its PAK files loaded. Each job compares an old original with its modded copy and applies only the mod's changes to a latest-update destination through the MDF UI. Do not use this for an ordinary two-file migration.",
+    "capability": "mdf_three_way",
+    "mutation": false,
+    "persistent": false,
+    "incremental": true,
+    "ui_edit": true,
+    "result_card": true,
+    "unsaved_result": true,
+    "handler_name": "_migrate_mdf_files",
+    "required": [
+      "jobs"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "old_original": {
+                "type": "string",
+                "description": "Tab ID, open title, or exact filesystem path for the unmodified MDF from the old game update. Filesystem paths are opened when needed."
+              },
+              "modded": {
+                "type": "string",
+                "description": "Tab ID, open title, or exact filesystem path for the outdated modded MDF. Filesystem paths are opened when needed."
+              },
+              "destination": {
+                "type": "string",
+                "description": "Tab ID, open title, or exact filesystem path for the latest-update MDF that should receive the mod changes. A PAK-backed tab is a valid unsaved in-memory destination."
+              },
+              "label": {
+                "type": "string",
+                "description": "Optional short label used in the migration result."
+              }
+            },
+            "required": [
+              "old_original",
+              "modded",
+              "destination"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "conflict_policy": {
+          "type": "string",
+          "enum": [
+            "skip",
+            "abort",
+            "prefer_mod"
+          ],
+          "description": "skip applies safe changes and reports conflicts; abort applies nothing if any conflict exists; prefer_mod overwrites conflicts with mod values only when the user explicitly requests it."
+        }
+      },
+      "required": [
+        "jobs"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "_close_tab_object",
+      "_open_path",
+      "current_game",
+      "current_project",
+      "get_active_tab",
+      "notebook",
+      "proj_dock",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:4499",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_require_update_project_paks（tools.py:2853,4505）需工程+PAK；_resolve_or_open_mdf_tab 自动开文件；app._close_tab_object 关闭；结果 saved:False（4824）；非 persistent，不写盘"
+    }
+  },
+  {
+    "name": "update_mod_folder",
+    "description": "Create an updated mod from an external mod folder and a folder of latest extracted originals. Requires the user to first open the relevant game project with its PAK files loaded. Recursively match versioned MDFs by relative path, use each latest original as the output base, overlay source MDF values through the UI, and copy every other mod file unchanged. This writes a separate output folder; use only when the user explicitly requests it.",
+    "capability": "mdf_folder_update",
+    "mutation": false,
+    "persistent": true,
+    "incremental": true,
+    "ui_edit": true,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_update_mod_folder",
+    "required": [
+      "mod_folder",
+      "originals_folder"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "mod_folder": {
+          "type": "string",
+          "description": "Folder containing the existing mod files."
+        },
+        "originals_folder": {
+          "type": "string",
+          "description": "Folder containing the latest extracted original files."
+        },
+        "output_folder": {
+          "type": "string",
+          "description": "Optional new or empty output folder. Omit to create a uniquely named sibling of the mod folder."
+        },
+        "include_source_only": {
+          "type": "boolean",
+          "description": "Also add mod MDF materials and rows absent from the latest originals. Default false; use true only when the user explicitly requests additions absent from the originals, not merely when they say 'all values'."
+        }
+      },
+      "required": [
+        "mod_folder",
+        "originals_folder"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "_close_tab_object",
+      "_open_path",
+      "current_game",
+      "current_project",
+      "get_active_tab",
+      "notebook",
+      "proj_dock",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [
+      "get_active_tab"
+    ],
+    "handler_source": "ui/ai/tools.py:5772",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "persistent；_require_update_project_paks（5795 起）；copy_file（5947）、target_tab.direct_save（5760）、shutil.rmtree(staging)（5821）、_publish_mod_output（4915）；app._close_tab_object"
+    }
+  },
+  {
+    "name": "batch_edit_files",
+    "description": "Apply ordered registered edit tools to multiple open files in one call. Every action must name its exact destination tab ID. A failed action is reported without stopping later actions.",
+    "capability": [
+      "mdf_edit",
+      "msg_edit",
+      "rsz_edit"
+    ],
+    "mutation": false,
+    "persistent": false,
+    "incremental": true,
+    "ui_edit": true,
+    "result_card": true,
+    "unsaved_result": true,
+    "handler_name": "_batch_edit_files",
+    "required": [
+      "actions"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "tab": {
+                "type": "string",
+                "description": "Exact destination tab ID returned by an open tool or get_reasy_context."
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "add_mdf_material",
+                  "delete_mdf_gpu_buffer",
+                  "delete_mdf_material",
+                  "delete_mdf_parameter",
+                  "delete_mdf_shader_lod",
+                  "delete_mdf_texture",
+                  "edit_mdf_flags",
+                  "edit_mdf_header",
+                  "edit_mdf_overview",
+                  "edit_msg",
+                  "edit_rsz",
+                  "import_msg_json",
+                  "upsert_mdf_gpu_buffer",
+                  "upsert_mdf_parameter",
+                  "upsert_mdf_shader_lod",
+                  "upsert_mdf_texture"
+                ]
+              },
+              "arguments": {
+                "type": "object",
+                "description": "Arguments accepted by the named edit tool, excluding tab."
+              }
+            },
+            "required": [
+              "tab",
+              "tool",
+              "arguments"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_project",
+      "get_active_tab",
+      "notebook",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6039",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "逐个 self.execute(tool_name,...) 驱动已开 tab 的编辑工具（tools.py:6098）；_activate_open_tab（_prepare_tool_call_arguments,1976）；只改内存"
+    }
+  },
+  {
+    "name": "select_mdf_material",
+    "description": "Select a material and visible MDF editor section without changing data.",
+    "capability": "mdf",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_select_mdf_material_tool",
+    "required": [
+      "material"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "overview",
+            "textures",
+            "parameters",
+            "gpu_buffers",
+            "shader_lods"
+          ]
+        }
+      },
+      "required": [
+        "material"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6148",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154,6148）；只改选中/滚动，不写盘"
+    }
+  },
+  {
+    "name": "edit_mdf_header",
+    "description": "Edit visible MDF header controls. Include only fields that should change.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_edit_mdf_header",
+    "required": [
+      "changes"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "changes": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer"
+            },
+            "meshlet_material": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "changes"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6161",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 version_edit / meshlet_check 写控件（tools.py:6161） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "add_mdf_material",
+    "description": "Add a blank material through the MDF UI and give it a unique name.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_add_mdf_material",
+    "required": [
+      "name"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6198",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 add_btn.click + matname_edit（tools.py:6198） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "delete_mdf_material",
+    "description": "Delete one material through the MDF UI.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_delete_mdf_material",
+    "required": [
+      "material"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6222",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 del_btn.click（tools.py:6222） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "edit_mdf_overview",
+    "description": "Edit visible overview fields for one material. Include only fields that should change.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_edit_mdf_overview",
+    "required": [
+      "material",
+      "changes"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "changes": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "mmtr_path": {
+              "type": "string"
+            },
+            "shader_type": {
+              "description": "Shading type name REasy shows for the file's game, or its stored number.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "bake_texture_array_size": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unknown_64": {
+              "description": "MDF v51's second material flag word (material_flags2), or RE7's v6 header word: integer or 0x-prefixed integer text.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "changes"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6235",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 matname_edit/mmtr_edit/shader_combo 等控件（tools.py:6235） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "edit_mdf_flags",
+    "description": "Edit material flag fields through visible controls. Include only fields that should change.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_edit_mdf_flags",
+    "required": [
+      "material",
+      "changes"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "changes": {
+          "type": "object",
+          "description": "Use the exact flag names inspect_mdf returns for this material, which depend on the MDF version: true or false for one-bit flags, integers for TessFactor, PhongFactor and TransparentPriorityBias.",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          }
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "changes"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6326",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 flag_editors（tools.py:6326） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "upsert_mdf_texture",
+    "description": "Append or replace one texture row through the visible Textures table. The texture role must match the assigned MMTR.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_upsert_mdf_texture",
+    "required": [
+      "material",
+      "index",
+      "texture_type",
+      "texture_path",
+      "locked"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "index": {
+          "type": "integer",
+          "description": "Zero-based row index. Use -1 to append for upsert tools."
+        },
+        "texture_type": {
+          "type": "string"
+        },
+        "texture_path": {
+          "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "index",
+        "texture_type",
+        "texture_path",
+        "locked"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6359",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 textures_table / tex_add_btn（tools.py:6359） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "delete_mdf_texture",
+    "description": "Delete one texture row through the visible Textures table. Normal materials should keep the texture roles required by their assigned MMTR.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_delete_mdf_texture",
+    "required": [
+      "material",
+      "index"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "index"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6391",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 textures_table（tools.py:6391） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "upsert_mdf_parameter",
+    "description": "Append or replace one parameter row through the visible Parameters table. Normal parameter-structure changes should use Create Variant so the MMTR ABI is synchronized automatically.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_upsert_mdf_parameter",
+    "required": [
+      "material",
+      "index",
+      "name",
+      "component_count",
+      "values",
+      "locked"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "index": {
+          "type": "integer",
+          "description": "Zero-based row index. Use -1 to append for upsert tools."
+        },
+        "name": {
+          "type": "string"
+        },
+        "component_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "One to four values; the first component_count values are used."
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "index",
+        "name",
+        "component_count",
+        "values",
+        "locked"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6405",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 parameters 表控件（tools.py:6405） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "delete_mdf_parameter",
+    "description": "Delete one parameter row through the visible Parameters table. Normal parameter removal should use Create Variant so the MMTR ABI remains synchronized.",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_delete_mdf_parameter",
+    "required": [
+      "material",
+      "index"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "index"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6464",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 parameters 表控件（tools.py:6464） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "upsert_mdf_gpu_buffer",
+    "description": "Append or replace one GPU-buffer name/data row (MDF version 19+).",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_upsert_mdf_gpu_buffer",
+    "required": [
+      "material",
+      "index",
+      "name",
+      "data"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "index": {
+          "type": "integer",
+          "description": "Zero-based row index. Use -1 to append for upsert tools."
+        },
+        "name": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string"
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "index",
+        "name",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6476",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 gpu buffer 表控件（tools.py:6476） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "delete_mdf_gpu_buffer",
+    "description": "Delete one GPU-buffer row (MDF version 19+).",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_delete_mdf_gpu_buffer",
+    "required": [
+      "material",
+      "index"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "index"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6499",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 gpu buffer 表控件（tools.py:6499） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "upsert_mdf_shader_lod",
+    "description": "Append or replace one shader-LOD redirect row (MDF version 31+).",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_upsert_mdf_shader_lod",
+    "required": [
+      "material",
+      "index",
+      "texture_table",
+      "byte_buffer_table"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "index": {
+          "type": "integer",
+          "description": "Zero-based row index. Use -1 to append for upsert tools."
+        },
+        "texture_table": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "byte_buffer_table": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "index",
+        "texture_table",
+        "byte_buffer_table"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6513",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 shader lod 表控件（tools.py:6513） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "delete_mdf_shader_lod",
+    "description": "Delete one shader-LOD redirect row (MDF version 31+).",
+    "capability": "mdf_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": false,
+    "unsaved_result": true,
+    "handler_name": "_delete_mdf_shader_lod",
+    "required": [
+      "material",
+      "index"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Material name or zero-based material index."
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "material",
+        "index"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/tools.py:6557",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_mdf→app.get_active_tab（tools.py:3154）；改 shader lod 表控件（tools.py:6557） 的内存控件；未调用 direct_save，unsaved_result=True"
+    }
+  },
+  {
+    "name": "list_folder_entries",
+    "description": "List files and directories beneath an exact absolute folder path supplied by the user. This is read-only, does not follow links or junctions, and returns root-relative paths for file-operation planning.",
+    "capability": "file_management",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_list_folder_entries",
+    "required": [
+      "root"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Exact existing absolute folder path supplied by the user."
+        },
+        "path": {
+          "type": "string",
+          "description": "Optional root-relative directory; defaults to the authorized root."
+        },
+        "recursive": {
+          "type": "boolean"
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "root"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/file_tools.py:234",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "conditional",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_folder_service_for_user_root 要求 root 逐字出现在 self._file_request_prompt（ui/ai/file_tools.py:199；由 begin_request(prompt)→_begin_file_request 设置，tools.py:827；file_tools.py:184）；只读列目录（234）"
+    }
+  },
+  {
+    "name": "plan_file_operations",
+    "description": "Create a read-only, short-lived plan to copy, move, rename, or send files to the OS Recycle Bin beneath one user-supplied folder. Plans reject overwrites, open files, directory mutations, path escapes, links, and mixed deletion/non-deletion batches.",
+    "capability": "file_management",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_plan_file_operations",
+    "required": [
+      "root",
+      "operations"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Exact existing absolute folder path supplied by the user."
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "copy",
+                  "move",
+                  "rename",
+                  "delete"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "description": "Exact root-relative file path returned by list_folder_entries."
+              },
+              "destination_directory": {
+                "type": "string",
+                "description": "Root-relative existing directory for copy or move; an empty string means the authorized root."
+              },
+              "new_name": {
+                "type": "string",
+                "description": "Optional destination file name for copy/move; required for rename."
+              },
+              "allow_extension_change": {
+                "type": "boolean",
+                "description": "Set true only when the user explicitly requested changing the file extension."
+              }
+            },
+            "required": [
+              "operation",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "root",
+        "operations"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "settings",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/file_tools.py:272",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "conditional",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "同上 root 校验（file_tools.py:272）；_open_disk_files 读 _open_tab_records；读 app.settings.ai_file_action_mode（file_tools.py:362）；计划存 self._file_operation_plans（294-298）"
+    }
+  },
+  {
+    "name": "apply_file_operations",
+    "description": "Apply one exact plan returned by plan_file_operations. Copy/move/rename batches roll back on failure; deletion uses only the OS Recycle Bin. Authorization behavior follows the user's Assistant File Actions setting.",
+    "capability": "file_management",
+    "mutation": false,
+    "persistent": true,
+    "incremental": true,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_apply_file_operations",
+    "required": [
+      "plan_id"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "description": "Exact short-lived plan ID returned by plan_file_operations."
+        }
+      },
+      "required": [
+        "plan_id"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "proj_dock",
+      "settings"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/file_tools.py:331",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "conditional",
+      "mutates_disk": "yes",
+      "basis": "persistent；authorize_tool_json→_authorize_file_operation_plan 按 app.settings.ai_file_action_mode / ai_file_autopilot_trash 决定确认（file_tools.py:371）；service.apply_steps 写盘（336-345）；app.proj_dock._refresh_proj（347-357）；plan 必须属于当前 request（311-318）"
+    }
+  },
+  {
+    "name": "inspect_msg",
+    "description": "Inspect one or more open MSG editors exactly from current in-memory data. Filter by query, exact entries, and languages; results are paginated.",
+    "capability": "msg",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_inspect_msg",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "description": "Optional open tab IDs, paths, or titles."
+        },
+        "all_open": {
+          "type": "boolean",
+          "description": "Inspect every open MSG editor."
+        },
+        "query": {
+          "type": "string",
+          "description": "Optional case-insensitive name, UUID, text, or attribute-value search."
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Entry index, exact UUID, or unambiguous exact entry name."
+          },
+          "maxItems": 128,
+          "description": "Optional exact entries. Empty means no filter."
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Numeric RE language code, exact language name, or common locale alias such as en, ja, zh-CN, or pt-BR."
+          },
+          "maxItems": 64,
+          "description": "Optional languages whose text should be returned."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Entries per file; defaults to 50."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:1067",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_resolve_msg_targets 从已开 tab（_open_tab_records / app.get_active_tab）取 MSG（ui/ai/msg_tools.py:641,1067）"
+    }
+  },
+  {
+    "name": "compare_msg_files",
+    "description": "Read-only exact comparison of two open MSGs, including version, language and attribute schemas, entry presence/order, UUID-linked fields, localized text, and typed attributes.",
+    "capability": "msg",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_compare_msg_files",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "left": {
+          "type": "string",
+          "description": "Optional left open-tab ID, path, or title."
+        },
+        "right": {
+          "type": "string",
+          "description": "Optional right open-tab ID, path, or title."
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Entry index, exact UUID, or unambiguous exact entry name."
+          },
+          "maxItems": 256
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Numeric RE language code, exact language name, or common locale alias such as en, ja, zh-CN, or pt-BR."
+          },
+          "maxItems": 64
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum difference details; defaults to 200."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:1293",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_comparison_inputs→_resolve_msg_tab（msg_tools.py:636,1219,1293）；需两个已开 MSG；只读"
+    }
+  },
+  {
+    "name": "select_msg_entry",
+    "description": "Select an MSG entry and optional language in the visible editor without changing data.",
+    "capability": "msg",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_select_msg_entry",
+    "required": [
+      "entry"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Entry index, exact UUID, or unambiguous exact entry name."
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Numeric RE language code, exact language name, or common locale alias such as en, ja, zh-CN, or pt-BR."
+        }
+      },
+      "required": [
+        "entry"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:1635",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_msg→app.get_active_tab（msg_tools.py:633,1635）；只改选中"
+    }
+  },
+  {
+    "name": "edit_msg",
+    "description": "Atomically apply ordered entry, duplicate, attribute-schema, and language operations to one MSG. Call with top-level actions plus an optional destination tab; content is nested inside an upsert_entry action. Omit entry/attribute/language on an upsert to add a new item; provide it to update an existing item.",
+    "capability": "msg_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": true,
+    "ui_edit": true,
+    "result_card": true,
+    "unsaved_result": true,
+    "handler_name": "_edit_msg",
+    "required": [
+      "actions"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "description": "Ordered MSG edit operations. This is the only required top-level edit_msg field.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "upsert_entry",
+                  "duplicate_entry",
+                  "delete_entry",
+                  "upsert_attribute",
+                  "delete_attribute",
+                  "upsert_language",
+                  "delete_language"
+                ]
+              },
+              "entry": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Entry index, exact UUID, or unambiguous exact entry name."
+              },
+              "uuid": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "sound_id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "content": {
+                "type": "array",
+                "maxItems": 64,
+                "description": "Localized text updates for this upsert_entry action. Do not place content at edit_msg's top level.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "Numeric RE language code, exact language name, or common locale alias such as en, ja, zh-CN, or pt-BR."
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "attributes": {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "attribute": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "Attribute index or unambiguous exact attribute name."
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "attribute",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "attribute": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Attribute index or unambiguous exact attribute name."
+              },
+              "attribute_type": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "integer",
+                  "float"
+                ]
+              },
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "language": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Numeric RE language code, exact language name, or common locale alias such as en, ja, zh-CN, or pt-BR."
+              },
+              "language_code": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "default_text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "operation"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:2286",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_msg；load_json_dict + _set_modified(True)（msg_tools.py:2277-2284,2286）；仅内存，unsaved_result=True"
+    }
+  },
+  {
+    "name": "copy_msg_values",
+    "description": "Copy selected MSG values from one open tab to another in the literal source-to-destination direction. Entries match by UUID, languages by code, and attributes by name and type. Destination-only data is preserved.",
+    "capability": "msg_edit",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": true,
+    "unsaved_result": true,
+    "handler_name": "_copy_msg_values",
+    "required": [
+      "source",
+      "destination"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The FROM open-tab ID, path, or title."
+        },
+        "destination": {
+          "type": "string",
+          "description": "The TO open-tab ID, path, or title."
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Entry index, exact UUID, or unambiguous exact entry name."
+          },
+          "maxItems": 256
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Numeric RE language code, exact language name, or common locale alias such as en, ja, zh-CN, or pt-BR."
+          },
+          "maxItems": 64
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Attribute index or unambiguous exact attribute name."
+          },
+          "maxItems": 128
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "name",
+              "sound_id",
+              "content",
+              "attributes"
+            ]
+          },
+          "maxItems": 4
+        },
+        "include_source_only": {
+          "type": "boolean",
+          "description": "Also add source-only entries, languages, and attributes. Default false. Destination-only data is never deleted."
+        }
+      },
+      "required": [
+        "source",
+        "destination"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "notebook",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": true,
+    "blocking_dialog_hits": [
+      "ui/ai/tools.py:5590 self._action_policy.show_confirmation",
+      "ui/ai/action_policy.py:72 QMessageBox",
+      "ui/ai/action_policy.py:73 QMessageBox",
+      "ui/ai/action_policy.py:78 QMessageBox",
+      "ui/ai/action_policy.py:83 QMessageBox",
+      "ui/ai/action_policy.py:90 QMessageBox",
+      "ui/ai/action_policy.py:94 dialog.exec"
+    ],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:2359",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "no",
+      "basis": "_resolve_msg_tab（msg_tools.py:636,2359）；_confirm_file_copy_for_request（2467）→QMessageBox 默认；只改目标 viewer 内存（2474-2476）"
+    }
+  },
+  {
+    "name": "migrate_msg_files",
+    "description": "Migrate one or many MSG files on disk. Use only when explicit outdated/latest file paths (and any separate output path) are known; use update_msg_mod_folder for a mod directory. Each latest file remains the structural and format-version base; entries match by UUID, languages by code, and attributes by name and compatible type. Outputs are written atomically; explicit protected replacement modes retain backups. Requires the user to first open the relevant game project with its PAK files loaded.",
+    "capability": "msg_edit",
+    "mutation": false,
+    "persistent": true,
+    "incremental": true,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_migrate_msg_files",
+    "required": [
+      "jobs"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "outdated_file": {
+                "type": "string",
+                "description": "Existing outdated MSG whose values should be carried over."
+              },
+              "latest_file": {
+                "type": "string",
+                "description": "Existing latest MSG; its structure and format version remain the output base."
+              },
+              "output_file": {
+                "type": "string",
+                "description": "Output MSG path. Required for separate publishing and must differ from both inputs; omit it when using a protected replacement publish mode."
+              },
+              "label": {
+                "type": "string",
+                "description": "Optional short label for this batch item."
+              }
+            },
+            "required": [
+              "outdated_file",
+              "latest_file"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "publish_mode": {
+          "type": "string",
+          "enum": [
+            "separate",
+            "replace_outdated_with_backup",
+            "replace_latest_with_backup"
+          ],
+          "description": "Default separate. Replacement modes stage every output, retain backups, and roll the batch back on failure. When replacing the outdated input, output_file may name a new latest-version file beside outdated_file."
+        },
+        "backup_folder": {
+          "type": "string",
+          "description": "Optional absolute backup parent for replacement mode; otherwise backups are retained beside the replaced files."
+        },
+        "include_source_only": {
+          "type": "boolean",
+          "description": "Also carry over source-only entries, languages, and attributes. Default false; latest-only data is preserved."
+        }
+      },
+      "required": [
+        "jobs"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_game",
+      "current_project",
+      "get_active_tab",
+      "proj_dock",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:2521",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "persistent；_require_update_project_paks（msg_tools.py:2544）；_migrate_reported_file_jobs_steps（tools.py:2065）→migrate_file_jobs_steps 写输出（ui/ai/file_migration.py:448,505）"
+    }
+  },
+  {
+    "name": "update_msg_mod_folder",
+    "description": "Recursively update every MSG file in an exact external mod folder. Files are discovered internally and paired by version-insensitive RE Engine path with latest originals from the active project's loaded game PAKs. All other mod files are copied and a separate output folder is published atomically. Never open or enumerate the folder with other assistant tools. Requires the user to open the relevant project and load its PAKs first.",
+    "capability": "msg_edit",
+    "mutation": false,
+    "persistent": true,
+    "incremental": true,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_update_msg_mod_folder",
+    "required": [
+      "mod_folder"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "mod_folder": {
+          "type": "string",
+          "description": "Exact existing mod-folder path to scan recursively."
+        },
+        "output_folder": {
+          "type": "string",
+          "description": "Optional new or empty output folder. Omit to create a unique sibling named <mod folder>_updated."
+        },
+        "include_source_only": {
+          "type": "boolean",
+          "description": "Also carry over source-only entries, languages, and attributes. Default false."
+        }
+      },
+      "required": [
+        "mod_folder"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_game",
+      "current_project",
+      "proj_dock"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:2567",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "persistent；_require_update_project_paks（msg_tools.py:2587）；update_mod_folder_from_paks_steps→_copy_file/write_bytes（ui/ai/pak_folder_migration.py:302,495,505）"
+    }
+  },
+  {
+    "name": "import_msg_json",
+    "description": "Replace the active MSG's editable in-memory data from an existing JSON file exported by REasy. The MSG remains unsaved.",
+    "capability": "msg_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": true,
+    "unsaved_result": true,
+    "handler_name": "_import_msg_json",
+    "required": [
+      "path"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Existing JSON file path."
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:2702",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_msg；读盘 JSON（_load_msg_json，msg_tools.py:2629-2700）后写内存（2286）；不写盘"
+    }
+  },
+  {
+    "name": "export_msg_json",
+    "description": "Export the active MSG's current in-memory data to a JSON file. This writes to disk and requires confirmation.",
+    "capability": "msg",
+    "mutation": false,
+    "persistent": true,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_export_msg_json",
+    "required": [
+      "path"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Destination JSON path; .json is appended when omitted."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/msg_tools.py:2721",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "persistent；_active_msg；viewer.handler.export_json 写目标文件（msg_tools.py:2721-2765，2749）"
+    }
+  },
+  {
+    "name": "inspect_rsz",
+    "description": "Inspect parsed USER/SCN/PFB/headless RSZ documents, including segments, type counts, outer tables, exact typed fields, references, and external file paths. Instance listing is paginated; request exact instance IDs with include_fields=true for full values.",
+    "capability": "rsz",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_inspect_rsz",
+    "required": [],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "description": "Optional open tab IDs, paths, or titles."
+        },
+        "all_open": {
+          "type": "boolean",
+          "description": "Inspect every open RSZ-compatible editor; defaults to false."
+        },
+        "segment": {
+          "type": "string",
+          "description": "Segment ID to list; defaults to main."
+        },
+        "instance_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxItems": 128
+        },
+        "type_filter": {
+          "type": "string",
+          "description": "Optional case-insensitive substring of an instance type name."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "include_fields": {
+          "type": "boolean"
+        },
+        "include_structure": {
+          "type": "boolean",
+          "description": "Include outer object/folder/resource/prefab/userdata tables."
+        },
+        "array_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096,
+          "description": "Maximum returned elements per array/struct; defaults to 64."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:1852",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_resolve_rsz_targets（ui/ai/rsz_tools.py:1815）→_resolve_open_tab / app.get_active_tab（1852）；只读"
+    }
+  },
+  {
+    "name": "describe_rsz_types",
+    "description": "Describe exact RSZ registry types used by an open document, including IDs, CRCs, inheritance, field storage metadata, original types, and enum members.",
+    "capability": "rsz",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_describe_rsz_types",
+    "required": [
+      "types"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "description": "Exact type names or 0x-prefixed type IDs returned by RSZ tools."
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact open tab ID, path, or unambiguous title; defaults to the active RSZ-compatible tab."
+        }
+      },
+      "required": [
+        "types"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:1962",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_resolve_single_rsz→_active_rsz→app.get_active_tab（rsz_tools.py:1806,1962）；只读"
+    }
+  },
+  {
+    "name": "search_rsz",
+    "description": "Search open RSZ documents across segment-local type names, field paths, original types, exact values, references, and external resource paths. Every match includes the exact containing file path.",
+    "capability": "rsz",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_search_rsz",
+    "required": [
+      "query"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Case-insensitive text to find."
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "description": "Optional open tab IDs, paths, or titles."
+        },
+        "all_open": {
+          "type": "boolean",
+          "description": "Inspect every open RSZ-compatible editor; defaults to false."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "all",
+            "type",
+            "field",
+            "value",
+            "resource",
+            "reference"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "max_array_items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "description": "Maximum searched items in each array/struct; defaults to 4096."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:2019",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_resolve_rsz_targets（rsz_tools.py:1815,2019）；只读"
+    }
+  },
+  {
+    "name": "trace_rsz_references",
+    "description": "Trace inbound and/or outbound object and userdata edges from one segment-local instance, with target types, embedded-segment bridges, cycles, and external file/GUID references on visited instances.",
+    "capability": "rsz",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_trace_rsz_references",
+    "required": [
+      "instance_id"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "instance_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact open tab ID, path, or unambiguous title; defaults to the active RSZ-compatible tab."
+        },
+        "segment": {
+          "type": "string",
+          "description": "Defaults to main."
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "outbound",
+            "inbound",
+            "both"
+          ]
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "instance_id"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:2176",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_resolve_single_rsz→_active_rsz（rsz_tools.py:1806,2176）；只读"
+    }
+  },
+  {
+    "name": "edit_rsz",
+    "description": "Atomically apply typed set/array edits to one RSZ document, or perform one explicit structural reference creation/deletion using REasy's ID-remapping editor logic. Paths and segment-local IDs must come from inspect_rsz.",
+    "capability": "rsz_edit",
+    "mutation": true,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": true,
+    "result_card": true,
+    "unsaved_result": true,
+    "handler_name": "_edit_rsz",
+    "required": [
+      "actions"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "set",
+                  "insert",
+                  "delete",
+                  "clear",
+                  "initialize_reference",
+                  "delete_owned_reference"
+                ]
+              },
+              "segment": {
+                "type": "string",
+                "description": "Exact segment ID returned by inspect_rsz; defaults to main."
+              },
+              "instance_id": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Instance ID within segment."
+              },
+              "path": {
+                "type": "string",
+                "description": "Exact field path, for example Settings.Speed or Entries[2].Value."
+              },
+              "value": {
+                "description": "Typed JSON value for a scalar set or primitive-array insert."
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Array/struct index for insert or delete; insert defaults to append."
+              },
+              "type_name": {
+                "type": "string",
+                "description": "Exact registry type when creating an object/userdata reference or referenced array element."
+              },
+              "userdata_string": {
+                "type": "string",
+                "description": "Optional userdata string when creating normal RSZ userdata; defaults to type_name."
+              }
+            },
+            "required": [
+              "operation",
+              "instance_id",
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tab": {
+          "type": "string",
+          "description": "Optional exact destination tab ID. Omit only to edit the active compatible editor."
+        }
+      },
+      "required": [
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "get_active_tab"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:2717",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "yes",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_active_rsz→app.get_active_tab（rsz_tools.py:1806,2717）；_apply_safe_edit / document.mark_modified（2717-3036）仅内存；unsaved_result=True"
+    }
+  },
+  {
+    "name": "migrate_rsz_files",
+    "description": "Migrate one or many USER/SCN/PFB/headless-RSZ files on disk. This is a mechanical full overlay that cannot infer mod intent; use only when the user explicitly requests every compatible old value be transferred. Use the analyzed folder workflow for a normal mod update. The outdated and latest registries are both mandatory and are applied independently. The latest file remains the structural base; compatible values are transferred by type/graph identity and reference instance IDs are remapped. Outputs are atomically written. Explicit protected replacement modes retain backups and roll back as a batch. Requires the user to first open the relevant game project with its PAK files loaded.",
+    "capability": "rsz_edit",
+    "mutation": false,
+    "persistent": true,
+    "incremental": true,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_migrate_rsz_files",
+    "required": [
+      "jobs",
+      "outdated_registry",
+      "latest_registry"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "outdated_file": {
+                "type": "string",
+                "description": "Existing outdated RSZ whose values should be carried over."
+              },
+              "latest_file": {
+                "type": "string",
+                "description": "Existing latest RSZ; its structure and format version remain the output base."
+              },
+              "output_file": {
+                "type": "string",
+                "description": "Output RSZ path. Required for separate publishing and must differ from both inputs; omit it when using a protected replacement publish mode."
+              },
+              "label": {
+                "type": "string",
+                "description": "Optional short label for this batch item."
+              }
+            },
+            "required": [
+              "outdated_file",
+              "latest_file"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "publish_mode": {
+          "type": "string",
+          "enum": [
+            "separate",
+            "replace_outdated_with_backup",
+            "replace_latest_with_backup"
+          ],
+          "description": "Default separate. Replacement modes stage every output, retain backups, and roll the batch back on failure. When replacing the outdated input, output_file may name a new latest-version file beside outdated_file."
+        },
+        "backup_folder": {
+          "type": "string",
+          "description": "Optional absolute backup parent for replacement mode; otherwise backups are retained beside the replaced files."
+        },
+        "outdated_registry": {
+          "type": "string",
+          "description": "Required RSZ type-registry JSON matching every outdated input file."
+        },
+        "latest_registry": {
+          "type": "string",
+          "description": "Required latest RSZ type-registry JSON matching every latest input and output file."
+        },
+        "include_source_only": {
+          "type": "boolean",
+          "description": "Also append compatible source-only array/struct elements. Missing latest fields, types, or instances remain reported rather than invented. Default false."
+        }
+      },
+      "required": [
+        "jobs",
+        "outdated_registry",
+        "latest_registry"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_game",
+      "current_project",
+      "get_active_tab",
+      "proj_dock",
+      "project_workspace",
+      "tabs"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:1352",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "persistent；_require_update_project_paks（rsz_tools.py:1381）；_migrate_reported_file_jobs_steps 写盘（tools.py:2065；file_migration.py:448）"
+    }
+  },
+  {
+    "name": "analyze_rsz_mod_folder_update",
+    "description": "Read-only first stage for an RSZ mod-folder update. Recursively discover files, pair them with loaded game PAK originals, parse each side with its own registry, and group every proposed value transfer by semantic RSZ path. This writes nothing. Always call this before update_rsz_mod_folder so the AI can distinguish intentional mod values from obsolete vanilla defaults.",
+    "capability": "rsz_edit",
+    "mutation": false,
+    "persistent": false,
+    "incremental": true,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_analyze_rsz_mod_folder_update",
+    "required": [
+      "mod_folder",
+      "outdated_registry",
+      "latest_registry"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "mod_folder": {
+          "type": "string",
+          "description": "Exact existing mod-folder path to scan recursively."
+        },
+        "outdated_registry": {
+          "type": "string",
+          "description": "Required RSZ type-registry JSON matching the outdated files in the mod folder."
+        },
+        "latest_registry": {
+          "type": "string",
+          "description": "Required latest RSZ type-registry JSON matching the active project's game PAK files."
+        },
+        "include_source_only": {
+          "type": "boolean",
+          "description": "Include compatible source-only collection additions as proposed changes. Default false."
+        }
+      },
+      "required": [
+        "mod_folder",
+        "outdated_registry",
+        "latest_registry"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_game",
+      "current_project",
+      "proj_dock"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:1441",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "_require_update_project_paks（rsz_tools.py:1464）；analyze_rsz_mod_folder_steps 仅用自动清理的 tempfile.TemporaryDirectory（ui/ai/rsz_update_analysis.py:332）；结果存 _rsz_update_analyses（rsz_tools.py:1495）"
+    }
+  },
+  {
+    "name": "inspect_rsz_mod_folder_analysis",
+    "description": "Page or search semantic change groups and unresolved issues from a prior RSZ mod-folder analysis. Use it until every group has been reviewed and schema/file issues have been investigated.",
+    "capability": "rsz_edit",
+    "mutation": false,
+    "persistent": false,
+    "incremental": false,
+    "ui_edit": false,
+    "result_card": false,
+    "unsaved_result": false,
+    "handler_name": "_inspect_rsz_mod_folder_analysis",
+    "required": [
+      "analysis_id"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "analysis_id": {
+          "type": "string",
+          "description": "ID returned by analyze_rsz_mod_folder_update."
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "groups",
+            "issues"
+          ],
+          "description": "Review proposed value groups or unresolved schema/file issues. Default groups."
+        },
+        "query": {
+          "type": "string",
+          "description": "Optional group-ID or semantic-path search."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "analysis_id"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:1500",
+    "default_authorization_modal": false,
+    "driveability": {
+      "headless_ok": "yes",
+      "needs_open_tab": "no",
+      "needs_project": "no",
+      "opens_modal_dialog": "no",
+      "mutates_disk": "no",
+      "basis": "仅读 self._rsz_update_analyses（rsz_tools.py:1500），无 self.app"
+    }
+  },
+  {
+    "name": "update_rsz_mod_folder",
+    "description": "Apply an analyzed RSZ mod-folder update. Every semantic change group must have an explicit AI decision with reasoning; omitted or uncertain values keep the latest game data. Inputs and PAK bytes are hash-checked against analysis, outputs are rebuilt and validated, unrelated files are copied, and a separate folder is published atomically. Never call without first analyzing and reviewing all groups. A successful result returns an update-report ID for later exact difference inspection.",
+    "capability": "rsz_edit",
+    "mutation": false,
+    "persistent": true,
+    "incremental": true,
+    "ui_edit": false,
+    "result_card": true,
+    "unsaved_result": false,
+    "handler_name": "_update_rsz_mod_folder",
+    "required": [
+      "analysis_id",
+      "decisions"
+    ],
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "analysis_id": {
+          "type": "string",
+          "description": "ID returned by analyze_rsz_mod_folder_update."
+        },
+        "decisions": {
+          "type": "array",
+          "maxItems": 2000,
+          "description": "Exactly one reviewed decision for every change group in the analysis.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "group_id": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "apply_mod_value",
+                  "keep_latest"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "description": "Concise semantic reason tied to the mod's requested intent and the sampled values."
+              }
+            },
+            "required": [
+              "group_id",
+              "action",
+              "confidence",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "output_folder": {
+          "type": "string",
+          "description": "Optional new or empty output folder. Omit to create a unique sibling named <mod folder>_updated."
+        },
+        "allow_unresolved": {
+          "type": "boolean",
+          "description": "Proceed while copying unmatched or schema-incompatible files/values unchanged. Default false."
+        }
+      },
+      "required": [
+        "analysis_id",
+        "decisions"
+      ],
+      "additionalProperties": false
+    },
+    "window_deps": [
+      "current_game",
+      "current_project",
+      "proj_dock"
+    ],
+    "blocking_dialogs": false,
+    "blocking_dialog_hits": [],
+    "window_deps_direct": [],
+    "handler_source": "ui/ai/rsz_tools.py:1607",
+    "default_authorization_modal": true,
+    "driveability": {
+      "headless_ok": "requires_callback",
+      "needs_open_tab": "no",
+      "needs_project": "yes",
+      "opens_modal_dialog": "yes",
+      "mutates_disk": "yes",
+      "basis": "persistent；_require_update_project_paks（rsz_tools.py:1630）；_analysis_by_id；update_mod_folder_from_paks_steps 写输出（1677 起；pak_folder_migration.py:495,505）"
+    }
+  }
+]
