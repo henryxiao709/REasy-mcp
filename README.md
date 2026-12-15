@@ -83,7 +83,6 @@ python -X utf8 server/tests/e2e_mcp_client.py
 - `server/tests/` — the three checks above
 - `setup/extract_native.py` — native module extraction
 - `docs/` — analysis of REasy's assistant tool layer and measured tool availability, written against REasy 0.8.0
-- `tools/privacy_scan.py` — fails when the tree contains machine-local or personal data
 
 ## Credits and license
 
