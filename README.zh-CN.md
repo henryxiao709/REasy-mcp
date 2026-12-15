@@ -4,7 +4,7 @@
 
 一个让 [REasy](https://github.com/seifhassine/REasy) 不打开窗口就运行、并把它暴露给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 等 MCP 客户端的 MCP 服务器。AI 助手可以自己读取、搜索和编辑 RE Engine 文件（`.scn`、`.pfb`、`.msg`、`.motlist`、`.mdf2`、`.spck`、`.pak` 等），不必再让你在 REasy 里点界面。
 
-reasy-mcp 是一个基于 REasy 的独立项目。它不包含 REasy 的代码或二进制文件：运行时导入 REasy 的源码树，并托管 REasy 自己的助手工具。它与 REasy 和 Capcom 没有关联，也未获其认可。
+reasy-mcp 是一个基于 REasy 的独立项目。它不包含 REasy 的代码或二进制文件：运行时导入 REasy 的源码树，并托管 REasy 自己的助手工具。它与 REasy 和 Capcom 没有任何关系。
 
 ## 暴露的工具
 
@@ -89,7 +89,7 @@ python -X utf8 server/tests/e2e_mcp_client.py
 
 reasy-mcp 以 MIT 许可发布（见 `LICENSE`）；`THIRD-PARTY-NOTICES.md` 里有完整声明，包括 REasy 的 MIT 许可全文。
 
-它基于 Battlezone 的 [REasy](https://github.com/seifhassine/REasy)，后者采用 MIT 许可。`docs/ai_tools_catalog.json` 里的工具描述和参数结构来自 REasy 的助手工具定义。这里使用 "REasy" 这个名字，只是如实说明本项目基于 REasy。
+它基于 [REasy](https://github.com/seifhassine/REasy)，后者采用 MIT 许可。`docs/ai_tools_catalog.json` 里的工具描述和参数结构来自 REasy 的助手工具定义。这里使用 "REasy" 这个名字，只是如实说明本项目基于 REasy。
 
 本项目与 Capcom 没有关联，不附带任何游戏文件。
 
