@@ -24,7 +24,7 @@ reasy-mcp 是一个基于 REasy 的独立项目。它不包含 REasy 的代码�
 - 已安装的 REasy，用于 `REasy.exe`。只读取一次，用来提取原生模块。
 - `requirements.txt` 里的 Python 包。REasy 自己的 `requirements.txt` 列得更多；这里的工具和测试只需要这些。
 
-## 安装
+## 安装（苦手可以直接叫DSH大肥鱼帮你安装）
 
 1. 安装依赖包：`python -m pip install -r requirements.txt`
 2. 提取原生模块：`python setup/extract_native.py --exe <path to REasy.exe>`。模块会放到 `native/`，该目录不受 git 跟踪。源码树只自带其中两个；缺少其余模块时 REasy 无法创建编辑器查看器。
