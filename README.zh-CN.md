@@ -21,7 +21,7 @@ reasy-mcp 是一个基于 REasy 的独立项目。它不包含 REasy 的代码�
 - Windows。REasy 的原生模块是 Windows 构建。
 - CPython 3.15 或更新版本。REasy 的源码使用 `lazy import` 语句，旧版本无法解析。
 - 一份 REasy 源码树的检出。
-- 已安装的 REasy 0.8.0，用于 `REasy.exe`。只读取一次，用来提取原生模块。
+- 已安装的 REasy 0.8.0。
 - `requirements.txt` 里的 Python 包。REasy 自己的 `requirements.txt` 列得更多；这里的工具和测试只需要这些。
 
 ## 安装（苦手可以直接叫DSH大肥鱼帮你安装）
