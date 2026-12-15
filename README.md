@@ -1,4 +1,4 @@
-# reasy-mcp
+# REasy-mcp
 
 [中文说明](README.zh-CN.md)
 
