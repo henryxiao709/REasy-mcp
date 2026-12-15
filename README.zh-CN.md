@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-一个让 [REasy](https://github.com/seifhassine/REasy) 不打开窗口就运行、并把它暴露给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 等 MCP 客户端的 MCP 服务器。AI 助手可以自己读取、搜索和编辑 RE Engine 文件（`.scn`、`.pfb`、`.msg`、`.motlist`、`.mdf2`、`.spck`、`.pak` 等），不必再让你在 REasy 里点界面。
+一个让 [REasy](https://github.com/seifhassine/REasy) 不打开窗口就运行、并把它暴露给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 等 Harness 的 MCP 服务器。AI 助手可以自己读取、搜索和编辑 RE Engine 文件（`.scn`、`.pfb`、`.msg`、`.motlist`、`.mdf2`、`.spck`、`.pak` 等），不必再让你在 REasy 里点界面。
 
 reasy-mcp 是一个基于 REasy 的独立项目。它不包含 REasy 的代码或二进制文件：运行时导入 REasy 的源码树，并托管 REasy 自己的助手工具。它与 REasy 和 Capcom 没有任何关系。
 
